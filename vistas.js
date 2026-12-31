@@ -10,7 +10,7 @@ const landscapes = [
   "Arco-íris",
 ];
 function landscape(i, afterDark = false, rain = false) {
-  if (!i) return "url(jardim.jpg) left center/210% auto";
+  if (!i) return "url(" + asset("jardim.jpg") + ") left center/210% auto";
   const night = afterDark || i === 3 || i === 7,
     sun = i === 2;
   const repeat = (n, f) => Array.from({ length: n }, (_, j) => f(j)).join("");

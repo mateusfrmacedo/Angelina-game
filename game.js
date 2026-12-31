@@ -1,7 +1,6 @@
 const $ = (id) => document.getElementById(id),
   app = $("app"),
-  book = $("book"),
-  sound = $("sound");
+  book = $("book");
 let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
   groups = [
     "Móveis",
@@ -66,7 +65,7 @@ let tab = 0,
   part = 0,
   sel = -1,
   audio,
-  muted = state.muted || false;
+  muted = state.muted ?? localStorage.angelMuted === "true";
 function pop(f = 460) {
   if (muted || !window.AudioContext) return;
   audio ??= new AudioContext();
@@ -82,37 +81,86 @@ function pop(f = 460) {
   o.start();
   o.stop(t + 0.26);
 }
-function speaker() {
-  sound.innerHTML = svg(
-    p("M3 10H8L14 5V23L8 18H3Z", "#9447da") +
-      p(
-        muted
-          ? "M19 10L26 18M19 18L26 10"
-          : "M18 10Q22 14 18 18M22 6Q30 14 22 22",
-      ),
-    "0 0 29 29",
+function settingsMenu() {
+  modal(
+    '<div class="preferences"><h2>Configurações</h2>' +
+      '<button id="sound" onclick="toggleAudio()"></button>' +
+      (state.started ? btn("💾 Salvar progresso", "manualSave()") : "") +
+      btn("↻ Atualizar jogo", "refreshGame()") +
+      '<output id="saveNote" aria-live="polite"></output>' +
+      btn("Voltar", "book.close()", true) +
+      "</div>",
   );
+  soundLabel();
 }
-sound.onclick = () => {
+function soundLabel() {
+  $("sound").textContent = muted ? "🔇 Ativar som" : "🔊 Desativar som";
+  $("sound").setAttribute("aria-pressed", String(!muted));
+}
+function toggleAudio() {
   muted = !muted;
+  soundLabel();
   if (state.started) save();
-  speaker();
-  pop();
-};
-speaker();
+  else
+    try {
+      localStorage.angelMuted = String(muted);
+    } catch {
+      $("saveNote").textContent = "Som alterado só nesta sessão.";
+    }
+  if (!muted) pop();
+}
+function manualSave() {
+  const ok = save();
+  $("saveNote").textContent = ok
+    ? "✓ Progresso salvo neste aparelho!"
+    : "Não foi possível salvar. Tente novamente.";
+  return ok;
+}
+async function refreshGame() {
+  if (state.started && !manualSave()) return;
+  const url = new URL(location.href);
+  url.searchParams.set("v", Date.now());
+  const note = $("saveNote");
+  note.textContent = "Buscando novidades…";
+  try {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok || !(await response.text()).includes('id="app"'))
+      throw Error();
+    if (note.isConnected && book.open) location.replace(url);
+  } catch {
+    note.textContent =
+      "Não consegui atualizar. Confira a internet e tente de novo.";
+  }
+}
+async function preferLandscape() {
+  try {
+    await screen.orientation?.lock?.("landscape");
+  } catch {
+    // Browsers without orientation lock use the rotate prompt.
+  }
+}
+preferLandscape();
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) preferLandscape();
+});
 if (state.started === undefined && localStorage.angelGame) state.started = true;
 const save = () => {
-    state.tab = tab;
-    state.part = part;
+    if (!$("cover")) {
+      state.tab = tab;
+      state.part = part;
+    }
     state.muted = muted;
     try {
       localStorage.angelGame = JSON.stringify(state);
+      $("storageError")?.remove();
+      return true;
     } catch {
       if (!$("storageError"))
         document.body.insertAdjacentHTML(
           "beforeend",
           '<div id="storageError">O navegador não conseguiu salvar a partida.</div>',
         );
+      return false;
     }
   },
   btn = (label, action, on = false) =>

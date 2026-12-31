@@ -222,7 +222,9 @@ function bistroArt(n, c) {
         ? e(60, 47, 41, 43, c) + e(60, 47, 35, 37, milk)
         : r(14, 6, 92, 82, c) + r(20, 12, 80, 70, w)) +
       (i === 1
-        ? '<image href="face.png" x="27" y="15" width="66" height="66"/>'
+        ? '<image href="' +
+          asset("face.png") +
+          '" x="27" y="15" width="66" height="66"/>'
         : i === 4
           ? two((x) => e(x, 45, 15, 16, brown)) + e(60, 57, 14, 15, wood)
           : shift(60, 49, 1.7, symbolArt([3, 0, 11, 2, 7, 5][i])));

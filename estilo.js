@@ -72,7 +72,7 @@ function tintHead(i, id) {
   const values = rgb
     .map((v) => [v * 0.88, v * 0.98, v * 0.28, 0, v * 0.38].join(" "))
     .join(" ");
-  return `<defs><clipPath id="${id}bangs"><path d="M10 47V0H87V44L78 52L75 49L72 61L69 43L62 46L59 39L59 46L55 42L53 46L48 39L49 46L44 41L45 46L37 45L30 48L26 60L24 48L17 52Z"/></clipPath><filter id="${id}dye" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${values} 0 0 0 1 0"/></filter></defs><image href="face.png" width="100" height="93" clip-path="url(#${id}bangs)" filter="url(#${id}dye)"/>`;
+  return `<defs><clipPath id="${id}bangs"><path d="M10 47V0H87V44L78 52L75 49L72 61L69 43L62 46L59 39L59 46L55 42L53 46L48 39L49 46L44 41L45 46L37 45L30 48L26 60L24 48L17 52Z"/></clipPath><filter id="${id}dye" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${values} 0 0 0 1 0"/></filter></defs><image href="${asset("face.png")}" width="100" height="93" clip-path="url(#${id}bangs)" filter="url(#${id}dye)"/>`;
 }
 function moreHair(h, c, b) {
   const curl = (x, y, s) =>

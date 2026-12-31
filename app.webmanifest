@@ -1,1 +1,1 @@
-{"name":"Casa da Angelina","short_name":"Angelina","display":"standalone","start_url":"./","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Casa da Angelina","short_name":"Angelina","orientation":"landscape","display":"standalone","start_url":"./","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}

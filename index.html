@@ -7,14 +7,10 @@
   <link rel="apple-touch-icon" href="icon.png" /><link
     rel="icon"
     href="icon.png"
-  /><link rel="manifest" href="app.webmanifest" /><meta
+  /><link rel="manifest" href="app.webmanifest?v=11" /><meta
     name="apple-mobile-web-app-capable"
     content="yes"
   /><style>
-    @font-face {
-      font-family: F;
-      src: url(fredoka.ttf);
-    }
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -23,7 +19,7 @@
     }
     body {
       margin: 0;
-      background: #e9d6ff url(jardim.jpg) center/cover fixed;
+      background: #e9d6ff var(--garden) center/cover fixed;
       font:
         clamp(16px, 2.2vmin, 24px) F,
         rounded,
@@ -53,7 +49,7 @@
     }
     #cover {
       height: 100dvh;
-      background: url(jardim.jpg) center/100% 100%;
+      background: var(--garden) center/100% 100%;
       position: relative;
       overflow: hidden;
     }
@@ -110,7 +106,9 @@
         0 0.22em white,
         0 0.36em 0.4em #46216055;
     }
-    #sound {
+    #settings {
+      font-size: 28px;
+      line-height: 1;
       position: fixed;
       right: 15px;
       top: 13px;
@@ -191,7 +189,7 @@
       border-radius: 50% 50% 8px 8px;
       background:
         linear-gradient(90deg, transparent 48%, ivory 48% 52%, transparent 52%),
-        url(jardim.jpg) left center/210% auto;
+        var(--garden) left center/210% auto;
       box-shadow: 0 6px #986d7977;
     }
     .item {
@@ -366,37 +364,142 @@
       .samples {
         grid-template-columns: 1fr 1fr;
       }
-    }</style
-  ><link rel="stylesheet" href="viagem.css?v=9" />
-  <link rel="stylesheet" href="look.css?v=9" />
-  <link rel="stylesheet" href="brincar.css?v=9" />
-  <link rel="stylesheet" href="ambientes.css?v=9" />
-  <link rel="stylesheet" href="acabamento.css?v=9" />
+    }
+  </style>
+  <script>
+    const updateStamp = new URL(location.href).searchParams.get("v");
+    let assetVersion = "11";
+    try {
+      if (/^\d{13}$/.test(localStorage.angelVersion))
+        assetVersion = localStorage.angelVersion;
+    } catch {}
+    if (/^\d{13}$/.test(updateStamp)) {
+      assetVersion = updateStamp;
+      try {
+        localStorage.angelVersion = assetVersion;
+      } catch {}
+    }
+    const asset = (file) => file + "?v=" + assetVersion;
+    for (const file of [
+      "viagem.css",
+      "look.css",
+      "brincar.css",
+      "ambientes.css",
+      "acabamento.css",
+    ]) {
+      const sheet = document.createElement("link");
+      sheet.rel = "stylesheet";
+      sheet.href = asset(file);
+      document.head.append(sheet);
+    }
+    document.documentElement.style.setProperty(
+      "--garden",
+      "url(" + asset("jardim.jpg") + ")",
+    );
+    const fontStyle = document.createElement("style");
+    fontStyle.textContent =
+      "@font-face{font-family:F;src:url(" + asset("fredoka.ttf") + ")}";
+    document.head.append(fontStyle);
+  </script>
+  <style>
+    #rotateHint {
+      display: none;
+    }
+    #rotateHint img {
+      border-radius: 26px;
+      box-shadow: 0 6px #67289e;
+    }
+    .preferences {
+      display: grid;
+      gap: 12px;
+    }
+    .preferences button {
+      margin: 0;
+      min-height: 48px;
+    }
+    .preferences h2 {
+      margin: 0 0 6px;
+    }
+    #saveNote {
+      font-size: 16px;
+      min-height: 1.3em;
+    }
+    @media (orientation: portrait) {
+      #rotateHint {
+        display: grid;
+        position: fixed;
+        inset: 0;
+        place-items: center;
+        text-align: center;
+        background: linear-gradient(#9152df, #642baa);
+        color: white;
+        padding: 24px;
+        z-index: 99999;
+      }
+      body #book[open],
+      body #book::backdrop {
+        display: none !important;
+      }
+      body {
+        overflow: hidden;
+      }
+      #app,
+      #settings {
+        visibility: hidden;
+      }
+    }
+  </style>
   <body>
     <div id="app"></div>
-    <button id="sound" aria-label="Som"></button>
+    <button id="settings" aria-label="Configurações" onclick="settingsMenu()">
+      ⚙︎
+    </button>
+    <div id="rotateHint" role="status">
+      <div>
+        <img src="icon.png" width="112" height="112" alt="" />
+        <h2>Vamos brincar na horizontal!</h2>
+        Gire a tela para continuar.
+      </div>
+    </div>
     <dialog id="book"></dialog>
-    <script src="art.js?v=9"></script>
-    <script src="game.js?v=9"></script>
-    <script src="viagem.js?v=9"></script>
-    <script src="look.js?v=10"></script>
-    <script src="moveis.js?v=9"></script>
-    <script src="vistas.js?v=9"></script>
-    <script src="brincar.js?v=9"></script>
-    <script src="colecoes.js?v=9"></script>
-    <script src="niveis.js?v=9"></script>
-    <script src="ambientes.js?v=9"></script>
-    <script src="estilo.js?v=10"></script>
-    <script src="decor.js?v=9"></script>
-    <script src="bonecas.js?v=9"></script>
-    <script src="exterior.js?v=9"></script>
-    <script src="mundo.js?v=9"></script>
-    <script src="mesa.js?v=9"></script>
-    <script src="vida.js?v=9"></script>
-    <script src="acabamento.js?v=9"></script>
-    <script src="tempo.js?v=9"></script>
     <script>
-      cover();
+      const scripts = [
+        "art.js",
+        "game.js",
+        "viagem.js",
+        "look.js",
+        "moveis.js",
+        "vistas.js",
+        "brincar.js",
+        "colecoes.js",
+        "niveis.js",
+        "ambientes.js",
+        "estilo.js",
+        "decor.js",
+        "bonecas.js",
+        "exterior.js",
+        "mundo.js",
+        "mesa.js",
+        "vida.js",
+        "acabamento.js",
+        "tempo.js",
+      ];
+      let failed = false;
+      for (const file of scripts) {
+        const script = document.createElement("script");
+        script.async = false;
+        script.src = asset(file);
+        script.onerror = () => {
+          failed = true;
+          document.getElementById("app").innerHTML =
+            '<button onclick="location.reload()">Tentar carregar novamente</button>';
+        };
+        if (file === scripts.at(-1))
+          script.onload = () => {
+            if (!failed) cover();
+          };
+        document.body.append(script);
+      }
     </script>
   </body>
 </html>

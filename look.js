@@ -385,7 +385,8 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
           : line("M29 236L37 238M27 239L35 241M25 242L33 244", w, 1.35)) +
       (s === 3 ? e(42, 241, 3, 3, w) : ""),
   );
-  let head = '<image href="face.png" width="100" height="93"/>';
+  let head =
+    '<image href="' + asset("face.png") + '" width="100" height="93"/>';
   head += tintHead(look[9], id);
   head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
