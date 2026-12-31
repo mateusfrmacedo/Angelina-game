@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
-  /><title>Casa da Angelina • Aventura na Amazônia</title>
+  /><title>Casa da Angelina</title>
   <link rel="apple-touch-icon" href="icon.png" /><link
     rel="icon"
     href="icon.png"
@@ -380,9 +380,8 @@
         localStorage.angelVersion = assetVersion;
       } catch {}
     }
-    const asset = (file) => file + "?v=" + assetVersion;
+    const asset = (file) => file + "?v=12-" + assetVersion;
     for (const file of [
-      "viagem.css",
       "look.css",
       "brincar.css",
       "ambientes.css",
@@ -490,13 +489,11 @@
       const scripts = [
         "art.js",
         "game.js",
-        "viagem.js",
         "look.js",
         "moveis.js",
         "vistas.js",
         "brincar.js",
         "colecoes.js",
-        "niveis.js",
         "ambientes.js",
         "estilo.js",
         "decor.js",

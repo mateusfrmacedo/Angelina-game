@@ -35,18 +35,6 @@
     bottom: 4%;
   }
 }
-#starNote {
-  position: fixed;
-  top: 12%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fffbef;
-  padding: 12px 20px;
-  border-radius: 30px;
-  box-shadow: 0 5px 12px #46114a40;
-  pointer-events: none;
-  z-index: 100;
-}
 .showers {
   position: absolute;
   inset: 0;

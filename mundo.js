@@ -199,6 +199,13 @@ function schoolArt(n, c) {
     ][classroom.indexOf(n)],
   );
 }
+function shuffle(a) {
+  for (let j = a.length - 1; j > 0; j--) {
+    let k = Math.floor(Math.random() * (j + 1));
+    [a[k], a[j]] = [a[j], a[k]];
+  }
+  return a;
+}
 function lesson() {
   let i = state.lesson || 0,
     a = 2 + (i % 6),

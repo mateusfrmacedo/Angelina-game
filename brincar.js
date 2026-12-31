@@ -250,7 +250,7 @@ function habits() {
   modal(
     "<h2>Minha pausa • " +
       (state.points || 0) +
-      " pontos</h2><p>Hora de beber água e ler um pouquinho de <i>Diário de Pilar na Amazônia</i>. Quando terminar, toque no que você fez.</p>" +
+      " pontos</h2><p>Hora de beber água e ler um pouco do seu livro. Quando terminar, toque no que você fez.</p>" +
       actions
         .map(
           (a, i) =>
@@ -264,7 +264,6 @@ function habits() {
         )
         .join("") +
       "<p>Cada atividade vale pontos uma vez por dia.</p>" +
-      dailyPanel() +
       btn("Voltar", "book.close()"),
   );
 }
@@ -305,8 +304,6 @@ function resume() {
   tab = state.tab || 0;
   part = state.part || 0;
   draw();
-  if (trail.active) runLevel(trail.level);
-  else if (trip.pending) chapter(trip.step);
   setTimeout(remind, 1500);
 }
 function bonusMenu() {
@@ -335,7 +332,7 @@ function placeBonus(i) {
     ),
   );
   sel = a.length - 1;
-  award(4);
+  applyEdit();
 }
 function flipPower(o) {
   if (streetLight.includes(o.n)) o.manualLight = !lightsOn(o);
@@ -348,7 +345,7 @@ function switchOn() {
   draw();
 }
 function interact(o) {
-  if (library.includes(o.n)) return btn("Ler", "shelfAction()");
+  if (library.includes(o.n)) return btn("Ler", "habits()");
   if (screenBounds[o.n] && o.on)
     return btn("Desligar", "switchOn()") + btn("Canal", "channelUp()");
   if (powers.includes(o.n))

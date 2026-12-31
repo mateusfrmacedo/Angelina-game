@@ -220,7 +220,7 @@ function chooseModel(j) {
     ),
   );
   sel = a.length - 1;
-  award(3);
+  applyEdit();
 }
 function swapModel() {
   catalog(

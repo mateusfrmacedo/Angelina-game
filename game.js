@@ -17,27 +17,12 @@ let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
     "Planta Flores Luz Tapete Quadro Espelho Livros Gato Urso",
     "Bia Lua Mel",
   ].map((x) => x.split(" "));
-let tasks = [
-  "Pinte a parede",
-  "Escolha uma blusa",
-  "Adote um pet",
-  "Coloque um móvel",
-  "Escolha um enfeite",
-  "Convide uma boneca",
-  "Mude o piso",
-  "Escolha um sapato",
-  "Arraste um objeto",
-  "Mude o tamanho de um móvel",
-  "Escolha um óculos",
-  "Troque a estampa",
-];
 let item = (n, x, y, h, c = 0) => ({ n, x, y, h, c, d: 0 });
 let state = JSON.parse(localStorage.angelGame || "null") || {
   name: "",
   look: [3, 0, 0, 4, 0, 1, 5, 5],
   ink: [],
   print: 0,
-  done: [],
   looks: [],
   room: 0,
   home: rooms.map((_, i) => ({
@@ -61,6 +46,7 @@ let state = JSON.parse(localStorage.angelGame || "null") || {
     ],
   })),
 };
+state.points ??= 0;
 let tab = 0,
   part = 0,
   sel = -1,
@@ -86,6 +72,7 @@ function settingsMenu() {
     '<div class="preferences"><h2>Configurações</h2>' +
       '<button id="sound" onclick="toggleAudio()"></button>' +
       (state.started ? btn("💾 Salvar progresso", "manualSave()") : "") +
+      ($("scene") ? btn("⌂ Tela inicial", "book.close();cover()") : "") +
       btn("↻ Atualizar jogo", "refreshGame()") +
       '<output id="saveNote" aria-live="polite"></output>' +
       btn("Voltar", "book.close()", true) +
@@ -178,7 +165,7 @@ function modal(html) {
 function intro() {
   pop();
   modal(
-    '<h2>Como você se chama?</h2><input maxlength="18" autocomplete="off" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" placeholder="Digite seu nome" onkeydown="if(event.key===&quot;Enter&quot;)begin()"><div id="nameHint"></div><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! No Diário e mapa, vou viajar pelas páginas do livro. Todos os cômodos estão abertos. Toque em uma porta para escolher aonde ir.</p>' +
+    '<h2>Como você se chama?</h2><input maxlength="18" autocomplete="off" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" placeholder="Digite seu nome" onkeydown="if(event.key===&quot;Enter&quot;)begin()"><div id="nameHint"></div><p>Todos os cômodos estão abertos. Toque em uma porta para escolher aonde ir.</p>' +
       btn("Vamos brincar!", "begin()", true) +
       (state.started ? btn("Voltar", "book.close()") : ""),
   );
@@ -190,18 +177,17 @@ function begin() {
     $("nome").focus();
     return;
   }
-  const first = !state.started;
   state.started = true;
   state.name = typed;
   book.close();
   draw();
-  if (first) journal();
   setTimeout(remind, 1700);
 }
 function cover() {
+  $("pause")?.remove();
   stopRain();
   app.innerHTML =
-    '<div id="cover"><button aria-label="Tela cheia" style="position:absolute;right:80px;top:13px;width:52px;height:52px;border-radius:50%;padding:0" onclick="full()">⛶</button><div id="logo"><h1><span>Casa da</span>Angelina</h1><div id="sub">Aventura na Amazônia</div><button class="primary" id="start" onclick="intro()">▶ Iniciar</button></div>' +
+    '<div id="cover"><button aria-label="Tela cheia" style="position:absolute;right:80px;top:13px;width:52px;height:52px;border-radius:50%;padding:0" onclick="full()">⛶</button><div id="logo"><h1><span>Casa da</span>Angelina</h1><div id="sub">Minha casa, meu estilo</div><button class="primary" id="start" onclick="intro()">▶ Iniciar</button></div>' +
     [
       [9, 31],
       [44, 26],
@@ -228,36 +214,7 @@ function cover() {
   }
 }
 
-const room = () => state.home[state.room],
-  count = () => state.done.length;
-function houseTasks() {
-  modal(
-    "<h2>Diário de " +
-      esc(state.name) +
-      "</h2><p>" +
-      [
-        "A chave brilhou! Vou dar cor ao meu quarto e escolher um amigo para explorar a floresta.",
-        "Um tucano trouxe sementes para a sala. Vou preparar uma festa para as bonecas!",
-        "Na cozinha, vou preparar um lanche! O cheiro de bolo de banana chamou os bichinhos do rio.",
-        "Uma borboleta deixou retalhos no ateliê. Hora de criar um look de viagem!",
-        "Encontrei o carro mágico! Na garagem posso tocar nele para pintar e trocar o adesivo. Ganhei todas as estrelas!",
-      ][Math.floor(count() / 3)] +
-      "</p>" +
-      tasks
-        .map(
-          (t, i) =>
-            '<div style="text-align:left">' +
-            (state.done.includes(i) ? "⭐ " : "☆ ") +
-            t +
-            "</div>",
-        )
-        .join("") +
-      btn("Mapa", "journal()") +
-      btn("Brincar", "book.close()", true) +
-      btn("Mudar nome", "intro()") +
-      btn("Capa", "book.close();cover()"),
-  );
-}
+const room = () => state.home[state.room];
 function visit() {
   modal(
     "<h2>Minha casa</h2>" +
@@ -267,12 +224,8 @@ function visit() {
       btn("Voltar", "book.close()"),
   );
 }
-function award(i) {
-  if (i >= 0 && !state.done.includes(i)) {
-    state.done.push(i);
-    pop(820);
-    showStar(count());
-  } else pop();
+function applyEdit() {
+  pop();
   draw();
 }
 function change(i) {
@@ -292,14 +245,14 @@ function add(n) {
       else h.stuff.push(item(n, 71, 92, 23, 1));
     });
     sel = a.findIndex((o) => o.n === n);
-    award(2);
+    applyEdit();
     return;
   }
   a.push(
     item(n, 35 + Math.random() * 30, 80, tab === 0 ? 32 : 22, a.length % 6),
   );
   sel = a.length - 1;
-  award(tab + 3);
+  applyEdit();
 }
 function paint(action) {
   return colors
@@ -370,7 +323,7 @@ function wear(i) {
     if (part === 1 && [3, 5].includes(state.look[0])) state.look[0] = 1;
   }
   if (part !== 10) react();
-  award([1, -1, 10, 7, 11, -1, -1, -1, -1, -1, -1][part]);
+  applyEdit();
 }
 function favorite(i) {
   if (i < 0)
@@ -426,8 +379,8 @@ function palette(i) {
     "<h2>Escolha uma cor</h2>" +
       paint(
         [
-          "room().wall=@;book.close();award(0)",
-          "room().floor=@;book.close();award(6)",
+          "room().wall=@;book.close();applyEdit()",
+          "room().floor=@;book.close();applyEdit()",
           "room().stuff[sel].c=@;book.close();draw()",
         ][i],
       ) +
@@ -444,7 +397,7 @@ function edit(k) {
     o.h = Math.max(13, Math.min(75, o.h + k));
     o.y = Math.max(o.y, o.h * room().size);
   }
-  award(k && lists[0].includes(o.n) ? 9 : -1);
+  applyEdit();
 }
 function draw() {
   stopRain();
@@ -460,8 +413,6 @@ function draw() {
     btn("⌂ " + rooms[state.room], "visit()") +
     btn(exterior.night ? "🌙" : exterior.cold ? "❄️" : "☀️", "weather()") +
     btn(esc(state.name), "intro()") +
-    btn("⭐ " + count() + " · Tarefas", "houseTasks()") +
-    btn("Diário e mapa", "journal()", true) +
     btn("💧 📖 " + (state.points || 0) + " pts", "habits()") +
     btn("⛶", "full()") +
     '</header><section id="scene" style="background-color:color-mix(in srgb,' +
@@ -594,7 +545,7 @@ function draw() {
       }
       if (state.playing) {
         if (!moved && library.includes(obj.n)) {
-          shelfAction();
+          habits();
           return;
         }
         if (!moved && powers.includes(obj.n)) flipPower(obj);
@@ -611,7 +562,7 @@ function draw() {
         }
         sel = -1;
       }
-      award(moved ? 8 : -1);
+      applyEdit();
     };
   };
 }

@@ -287,15 +287,6 @@ function channelUp() {
   sfx(0);
   draw();
 }
-function shelfAction() {
-  modal(
-    "<h2>Hora da leitura</h2><p>Escolha o que abrir na estante.</p>" +
-      btn("Diário de viagem", "journal()", true) +
-      btn("Trilhas", "levels()") +
-      btn("Minha pausa", "habits()") +
-      btn("Voltar", "book.close()"),
-  );
-}
 function livingClass(o) {
   let result = lightsOn(o)
     ? streetLight.includes(o.n)

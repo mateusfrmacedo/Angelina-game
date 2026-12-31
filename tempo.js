@@ -123,14 +123,6 @@ function startRain(scene, outdoor) {
   }
   rainFrame = requestAnimationFrame(paint);
 }
-function showStar(amount) {
-  $("starNote")?.remove();
-  const note = document.createElement("output");
-  note.id = "starNote";
-  note.textContent = "⭐ " + amount + " de " + tasks.length + " tarefas";
-  document.body.append(note);
-  setTimeout(() => note.remove(), 2000);
-}
 function petHop(el) {
   if (!el) return;
   pop(730);

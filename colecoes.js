@@ -434,55 +434,7 @@ function placeMore(i) {
     ),
   );
   sel = a.length - 1;
-  award(4);
-  checkDecor();
-}
-function dailySet() {
-  const now = new Date(),
-    day = Math.floor(
-      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000,
-    );
-  return [0, 2, 4].map((offset, j) => {
-    const category = extraGroups[(day + offset) % 6];
-    return [
-      category,
-      collections[category].filter((n) => !onlyHere[n])[
-        (Math.floor(day / 3) + j * 3) %
-          collections[category].filter((n) => !onlyHere[n]).length
-      ],
-    ];
-  });
-}
-function checkDecor() {
-  const a = room().stuff;
-  if (
-    state.decor === today() ||
-    !dailySet().every(([, n]) => a.some((o) => o.n === n))
-  )
-    return;
-  state.decor = today();
-  state.points = (state.points || 0) + 15;
-  pop(1000);
-  draw();
-  modal(
-    "<h2>✨ +15 pontos!</h2><p>Você reuniu os três objetos do dia! Amanhã tem uma nova combinação.</p>" +
-      btn("Brincar", "book.close()", true),
-  );
-}
-function dailyPanel() {
-  if (state.decor === today())
-    return "<p>✓ Desafio de decoração concluído • +15</p>";
-  return (
-    "<h3>Desafio de decoração • +15</h3><p>Junte os três objetos neste cômodo. Toque para abrir cada coleção.</p>" +
-    dailySet()
-      .map(([f, n]) =>
-        btn(
-          (room().stuff.some((o) => o.n === n) ? "✓ " : "") + n + " · " + f,
-          "book.close();change(" + groups.indexOf(f) + ")",
-        ),
-      )
-      .join("")
-  );
+  applyEdit();
 }
 function edible(n) {
   return (
