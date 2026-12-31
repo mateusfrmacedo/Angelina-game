@@ -90,6 +90,7 @@ const save = () => (localStorage.angelGame = JSON.stringify(state)),
       .replaceAll("<", "&lt;")
       .replaceAll('"', "&quot;");
 function modal(html) {
+  book.className = "";
   book.innerHTML = html;
   book.showModal();
 }
@@ -98,7 +99,7 @@ function intro() {
   modal(
     '<h2>Como você se chama?</h2><input maxlength="18" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" value="' +
       esc(state.name) +
-      '"><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! Cada três estrelas fazem nascer um novo cômodo.</p>' +
+      '"><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! No Diário e mapa, vou viajar pelas páginas do livro. Em casa, cada três estrelas das tarefas fazem nascer um novo cômodo.</p>' +
       btn("Vamos brincar!", "begin()", true),
   );
 }
@@ -106,7 +107,7 @@ function begin() {
   state.name = $("nome").value.trim() || "Angelina";
   book.close();
   draw();
-  if (!state.done.length) journal();
+  if (!state.done.length && !trip.step) journal();
 }
 function cover() {
   app.innerHTML =
@@ -129,7 +130,7 @@ function cover() {
 cover();
 const room = () => state.home[state.room],
   count = () => state.done.length;
-function journal() {
+function houseTasks() {
   modal(
     "<h2>Diário de " +
       esc(state.name) +
@@ -151,6 +152,7 @@ function journal() {
             "</div>",
         )
         .join("") +
+      btn("Mapa", "journal()") +
       btn("Brincar", "book.close()", true) +
       btn("Mudar nome", "intro()") +
       btn("Capa", "book.close();cover()"),
@@ -164,7 +166,7 @@ function visit() {
           btn(
             x + (count() < 3 * i ? " 🔒 " + 3 * i + " ⭐" : ""),
             count() < 3 * i
-              ? "journal()"
+              ? "houseTasks()"
               : "state.room=" + i + ";book.close();change(0)",
             i === state.room,
           ),
@@ -357,7 +359,8 @@ function draw() {
     "<main><header>" +
     btn("⌂ " + rooms[state.room], "visit()") +
     btn(esc(state.name), "intro()") +
-    btn("⭐ " + count() + " · Diário", "journal()", true) +
+    btn("⭐ " + count() + " · Tarefas", "houseTasks()") +
+    btn("Diário e mapa", "journal()", true) +
     btn("⛶", "full()") +
     '</header><section id="scene" style="background-color:color-mix(in srgb,' +
     colors[h.wall] +
