@@ -278,6 +278,7 @@ function menu() {
   if (tab === 3) return "";
   if (tab === 5)
     return (
+      btn("Vista da janela", "viewMenu()") +
       btn("Janelas", "finishMenu(0)") +
       btn("Papel de parede", "finishMenu(1)") +
       btn("Revestimento", "finishMenu(2)") +
@@ -469,6 +470,9 @@ function decorate(h) {
     win.style.cssText =
       "border-radius:50%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)";
   if (a === 2) win.style.cssText = "width:56%;left:22%;border-radius:12px";
+  win.style.background =
+    "linear-gradient(90deg, transparent 48%,ivory 48% 52%,transparent 52%)," +
+    scenery[h.view || 0];
   if (a === 3) win.innerHTML = "<i></i><i></i>";
   if (a === 4) win.hidden = true;
   if (b)
