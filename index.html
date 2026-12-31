@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1,viewport-fit=cover"
+    content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
   /><title>Casa da Angelina • Aventura na Amazônia</title>
   <link rel="apple-touch-icon" href="icon.png" /><link
     rel="icon"
@@ -12,6 +12,7 @@
     content="yes"
   /><style>
     * {
+      touch-action: pan-x pan-y;
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
@@ -37,7 +38,7 @@
       box-shadow:
         0 4px #be92df,
         0 6px 10px #49207033;
-      touch-action: manipulation;
+
     }
     button:active {
       transform: translateY(3px);
@@ -449,6 +450,29 @@
       }
     }
   </style>
+  <script>
+    // Safari pode ignorar os limites de escala do viewport.
+    const interceptZoom = (event) => {
+      if (event.cancelable) event.preventDefault();
+    };
+    const captureGesture = { capture: true, passive: false };
+    for (const type of ["gesturestart", "gesturechange", "gestureend"])
+      document.addEventListener(type, interceptZoom, captureGesture);
+    document.addEventListener(
+      "touchmove",
+      (event) => {
+        if (event.touches.length > 1) interceptZoom(event);
+      },
+      captureGesture,
+    );
+    document.addEventListener(
+      "wheel",
+      (event) => {
+        if (event.ctrlKey) interceptZoom(event);
+      },
+      captureGesture,
+    );
+  </script>
   <body>
     <div id="app"></div>
     <button id="settings" aria-label="Configurações" onclick="settingsMenu()">
