@@ -139,6 +139,29 @@ function landscape(i, afterDark = false, rain = false) {
           )
         );
       }) + forest(174, "#211c4b");
+  // The window uses a self-contained SVG background, so its gradients live here.
+  const vistaPaints = new Map();
+  scene = scene.replace(/fill="#([0-9a-f]{6})"/gi, (_, hex) => {
+    const key = "sky" + hex;
+    if (!vistaPaints.has(key)) {
+      const tint = (f) =>
+        "#" +
+        hex
+          .match(/../g)
+          .map((h) =>
+            Math.round(
+              f > 0
+                ? parseInt(h, 16) * (1 - f) + 255 * f
+                : parseInt(h, 16) * (1 + f),
+            )
+              .toString(16)
+              .padStart(2, "0"),
+          )
+          .join("");
+      vistaPaints.set(key, gradient(key, tint(0.12), tint(-0.17)));
+    }
+    return 'fill="url(#' + key + ')"';
+  });
   const picture =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs>' +
     gradient(
@@ -154,6 +177,7 @@ function landscape(i, afterDark = false, rain = false) {
       night ? "#9570ba" : sun ? "#ffb976" : "#74dacf",
       night ? "#283870" : "#327eae",
     ) +
+    Array.from(vistaPaints.values()).join("") +
     "</defs>" +
     scene +
     "</svg>";

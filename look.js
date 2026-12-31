@@ -235,6 +235,9 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     p(d, c) +
     '<g stroke="none">' +
     (pattern ? p(d, url(pattern)) : "") +
+    '<g opacity=".18">' +
+    p(d, "url(#texture-linen)") +
+    "</g>" +
     p(d, url("fold")) +
     "</g>";
   const hairColor = ink[6] || "#ec688c";

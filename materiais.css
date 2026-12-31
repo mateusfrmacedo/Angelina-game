@@ -1,0 +1,585 @@
+/* Soft leather console with brass piping and enameled keys */
+:root {
+  --velvet:
+    var(--weave),
+    radial-gradient(ellipse at 35% 0%, #b88be6, #8650b7 68%, #61378a);
+  --brass: linear-gradient(
+    115deg,
+    #97501d,
+    #f6bd59 16%,
+    #fff6bc 32%,
+    #df8f34 60%,
+    #ffe191 84%,
+    #a75523
+  );
+  --ivory: linear-gradient(#fffef8, #fff3dc 47%, #fbe9cf 51%, #f9efde);
+  --key:
+    inset 0 2px 1px #fff, inset 1px -4px 5px #9d573728, 0 3px 0 #cf9468,
+    0 5px 1px #663354, 1px 7px 7px #45214355;
+  --grape: linear-gradient(
+    #cb91fc 0%,
+    #a463ec 15%,
+    #914ad9 48%,
+    #7b36c3 50%,
+    #8c42cd 88%,
+    #af65e7
+  );
+  --rim:
+    inset 0 2px 2px #fffd, inset 0 -3px 5px #51128c77, 0 4px #572077,
+    0 6px 7px #3a163860;
+  --oak: var(--grain), linear-gradient(#f8c78a, #de965a 60%, #b86d39);
+}
+body main:not(.closet),
+body main.closet {
+  background: var(--velvet);
+}
+main header {
+  background: repeating-linear-gradient(
+      90deg,
+      #ffeccead 0 5px,
+      transparent 5px 10px
+    )
+    left 3px/100% 1px no-repeat;
+  box-shadow: inset 0 3px 10px #52106f44;
+}
+body :is(header, aside, nav, footer) button {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+body main header button:nth-child(-n + 3) {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+body main aside button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: clamp(90px, 13vmin, 130px);
+  padding: 4px 13px;
+  font-size: clamp(14px, 1.95vmin, 20px);
+}
+body main aside button > svg {
+  flex: none;
+  display: block;
+  width: clamp(46px, 10vmin, 108px);
+  height: calc(100% - 1.3em - 4px);
+  margin: 0 auto;
+}
+body main nav button {
+  padding-inline: 12px;
+}
+body :is(header, nav, footer, .sections, .mirror, #pause, .preferences) button,
+body #book button:not([style]),
+#cover > button,
+#settings,
+#scene :is(.playmode, .lesson) {
+  background: var(--ivory);
+  border: 2px solid #fff7e7;
+  color: #63378d;
+  box-shadow: var(--key);
+  text-shadow: 0 1px white;
+}
+body :is(main, #book) button:is(.on, .primary),
+body main:not(.closet) aside button.on,
+body #book button.on:not([style]),
+body #allItems,
+#scene .playmode,
+#pause button.on,
+#cover #start {
+  background: var(--grape);
+  border-color: #fff1ba;
+  box-shadow: var(--rim);
+  color: white;
+  text-shadow: 0 2px 1px #4c166a;
+}
+body button:not(.passage, .facade):active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 3px 6px #531c5266,
+    0 1px 1px #683879 !important;
+}
+body button:focus-visible {
+  outline: 3px solid #ffdb43;
+  outline-offset: 2px;
+}
+body #cover #start {
+  box-shadow:
+    inset 0 0.13em 0.12em #fffd,
+    inset 0 -0.16em 0.17em #3d087b66,
+    0 0.14em #542078,
+    0 0.22em #fff8dc,
+    0 0.3em #bd7839,
+    0 0.45em 0.32em #55234388;
+}
+#cover #sub {
+  background: linear-gradient(#fff5af, #ffc941 72%, #ffde65);
+  box-shadow:
+    inset 0 2px #fff9,
+    0 4px #bb6326,
+    0 7px 8px #713c3455;
+}
+#cover h1 {
+  text-shadow:
+    0 0.022em #7629b4,
+    0 0.04em #58218d;
+}
+#cover .welcomeDoll > svg {
+  filter: drop-shadow(3px 6px 4px #411c4744);
+}
+#settings {
+  border: 3px solid #fff4c6;
+  background: radial-gradient(circle at 38% 21%, white, #fff0c8 52%, #eeba72);
+  font-weight: 700;
+}
+main:not(.closet) aside {
+  background: var(--weave), linear-gradient(#d5afeb, #e9cef8);
+  border-top: 4px solid #ffdfa1;
+  box-shadow:
+    inset 0 3px 8px #52165377,
+    0 -2px #85475b;
+  padding-block: 9px 14px;
+}
+body main aside button,
+body .rack .pieces button {
+  background-image: linear-gradient(#ffffffa3, transparent 56%, #a6698c18);
+  border: 2px solid ivory;
+  box-shadow:
+    inset 0 -3px 4px #93526d27,
+    inset 0 2px 3px white,
+    0 3px #b485b9,
+    0 5px 5px #54206745;
+}
+body :is(aside, .pieces, .samples) button svg {
+  filter: drop-shadow(1px 3px 1px #61333139);
+}
+body main nav {
+  background: var(--oak);
+  border-top: 3px solid #ffe5af;
+  box-shadow: inset 0 3px 6px #74361f66;
+}
+#tools footer,
+#pause {
+  background: var(--oak);
+  border: 2px solid #fff0cd;
+  border-radius: 24px;
+  box-shadow:
+    0 4px #995237,
+    0 7px 12px #62294f55;
+}
+body #book,
+.rack {
+  background: var(--suede), linear-gradient(135deg, #fffff1, #ffedd5);
+  border: 5px solid #ffe7ad;
+  box-shadow:
+    inset 0 0 0 2px #fffdf2,
+    inset 0 1px 12px #b1683b54,
+    0 0 0 2px #bd7843,
+    0 7px 0 #935143,
+    0 14px 24px #36134461;
+}
+body #book {
+  max-height: 92dvh;
+  overflow: auto;
+}
+#book::backdrop {
+  background: #36174c80;
+  backdrop-filter: blur(4px);
+}
+#book h2 {
+  text-shadow: 0 2px white;
+}
+#book button {
+  white-space: normal;
+  max-width: 95%;
+  overflow-wrap: anywhere;
+}
+#book input {
+  background: #fffefa;
+  border: 2px solid #c99785;
+  box-shadow: inset 0 3px 5px #87495733;
+}
+#book button:disabled {
+  filter: saturate(0.4);
+  opacity: 0.75;
+}
+#book button > div[style*="border-radius:50%"],
+.swatches button {
+  box-shadow:
+    inset 2px 4px 5px #fffa,
+    inset -3px -5px 5px #48234659,
+    0 2px 3px #63446155;
+}
+#book button > div[style*="border-radius:50%"]:before,
+.swatches button:before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 21%, #fffb, transparent 30%);
+}
+main.closet #scene {
+  background:
+    var(--weave),
+    radial-gradient(ellipse at 30% 15%, #f9d0ed, #ac7acc 69%, #6b4693) !important;
+  padding: 16px;
+}
+.closet .mirror {
+  border: 8px solid transparent;
+  background:
+    linear-gradient(
+        122deg,
+        #9fbed6,
+        #faffff 32%,
+        #d8e8fa 33% 39%,
+        #fffeff 40% 43%,
+        #c5d2e7 44%,
+        #f1e6fc 82%,
+        #c8b1d5
+      )
+      padding-box,
+    var(--brass) border-box;
+  box-shadow:
+    inset 2px 4px 16px #56325388,
+    0 0 0 2px #975620,
+    0 5px #914e38,
+    1px 9px 17px #431f5480;
+}
+.mirror:before {
+  background: radial-gradient(ellipse, #5a355b7a, transparent 70%);
+}
+.rack {
+  margin-left: 18px;
+  padding: 12px 14px 22px;
+}
+.rack .pieces,
+.rack .sections {
+  gap: 11px;
+}
+.rack .pieces button,
+.rack .sections button {
+  overflow-wrap: anywhere;
+  padding-inline: 4px;
+}
+/* Dollhouse casing, directional window light and contact shadows */
+body main:not(.closet) #scene {
+  border: 5px solid #f6ce93 !important;
+  box-shadow:
+    0 0 0 2px #733f51,
+    0 -3px #ffedb4,
+    0 4px 0 #8f5453,
+    inset 0 4px 18px #65355352;
+}
+body main:not(.closet) #scene:before {
+  background:
+    var(--suede),
+    radial-gradient(ellipse at 48% 25%, #fffbea80, transparent 58%),
+    linear-gradient(90deg, #55204422, transparent 13% 87%, #612b4726);
+}
+body main #scene[data-room="6"]:before {
+  background: linear-gradient(#5299bd24, transparent 32%, #fff1ac25);
+}
+#scene:not([data-room="6"]) #floor {
+  border-top: 9px solid #ffefc9;
+  box-shadow:
+    0 -2px #cd9572,
+    0 -4px #fff8e3,
+    0 -6px 4px #78405d44,
+    inset 0 2px #7e403f66,
+    inset 0 11px 11px #5e29344a;
+  filter: saturate(0.86);
+}
+#scene #floor:before {
+  background:
+    linear-gradient(
+      105deg,
+      transparent 27%,
+      #fff7c750 33% 45%,
+      transparent 49% 51%,
+      #fff4be49 55% 62%,
+      transparent 66%
+    ),
+    linear-gradient(#491d382b, #ffffff24);
+}
+#scene.night #floor:before,
+#scene.storm #floor:before {
+  background: linear-gradient(#21124754, #59388516);
+}
+#scene.night:after {
+  background: radial-gradient(ellipse at 49% 35%, #39286018, #1d144b63);
+}
+#scene .item.grounded:before {
+  position: absolute;
+  content: "";
+  bottom: -2%;
+  left: 5%;
+  width: 94%;
+  height: 10%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #45292c80, transparent 69%);
+  z-index: -1;
+}
+#scene .item.grounded[data-hero]:before {
+  left: 18%;
+  width: 64%;
+  height: 6%;
+}
+#scene .item:not(.chosen) {
+  filter: drop-shadow(2px 4px 2px #40223830);
+}
+#scene #window {
+  border-color: #fff5dc #dfb289 #efc495 #fff8da;
+  box-shadow:
+    0 0 0 2px #9c6159,
+    0 4px #9e6051,
+    2px 10px 11px #6429334a,
+    inset 2px 5px 10px #391c4655;
+}
+#window:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    transparent 26%,
+    #fffa 27%,
+    #fff2 28% 36%,
+    transparent 36% 39%,
+    #fff4 39% 42%,
+    transparent 42%
+  );
+  border-radius: inherit;
+}
+#window > i {
+  z-index: 1;
+  filter: drop-shadow(3px 4px 3px #60274566);
+}
+#window > i:before {
+  content: "";
+  position: absolute;
+  top: 62%;
+  left: 0;
+  width: 66%;
+  height: 6%;
+  background: var(--brass);
+  border-block: 1px solid #ad6433;
+  transform: rotate(-7deg);
+}
+#scene .passage {
+  background:
+    var(--grain), linear-gradient(110deg, #fff4, transparent 52%, #49173422),
+    var(--paint);
+  border-color: #fff9e6 #d7a174 #bb8144 #ffedc3;
+  box-shadow:
+    0 0 0 2px #8f5a55,
+    3px 0 6px #64334d61,
+    inset 2px 4px 7px #67224666;
+}
+.passage span,
+.passage:before {
+  box-shadow:
+    inset 2px 3px 4px #7633554d,
+    1px 2px #fff7;
+  background: linear-gradient(140deg, #fff2, #74195510);
+}
+.passage b {
+  border: 1px solid #a96536;
+  box-shadow:
+    0 0 0 3px #98512066,
+    2px 3px 3px #5a293673;
+}
+.paneling {
+  background: repeating-linear-gradient(
+    90deg,
+    #94557829,
+    #fffefa 3px,
+    #fff8 6px,
+    #fff8 29px,
+    #73325224 32px
+  );
+}
+.kitchenTile {
+  background: var(--ceramic), #cdebe2;
+  background-size: 38px 24px;
+}
+.paneling,
+.kitchenTile,
+.bathTrim {
+  box-shadow:
+    0 -2px #b1846766,
+    inset 0 4px 6px #a2575336;
+}
+.pendant:after {
+  background: radial-gradient(
+    ellipse at 32% 20%,
+    #fff7ad,
+    #f39942 53%,
+    #9e4c26
+  );
+}
+.cupboards {
+  filter: drop-shadow(2px 5px 3px #64344150);
+}
+.cupboards b {
+  background: var(--grain), linear-gradient(135deg, #fff4d9, #f4c492);
+  box-shadow:
+    inset 0 0 0 5px #ffe9b9,
+    inset 7px 8px 4px #9d614a88;
+}
+.cupboards b:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-bottom: 7px;
+  background: var(--brass);
+  box-shadow: 1px 2px 2px #56282f;
+}
+.peg,
+.schoolBoard {
+  border-color: #eda869 #a86434 #bd774a #fbc78f;
+  box-shadow:
+    inset 3px 5px 10px #381d3e66,
+    2px 5px 5px #66333759;
+}
+.schoolBoard {
+  background: var(--suede), radial-gradient(#4a8176, #1e5047);
+  text-shadow: 1px 1px #163b3b;
+}
+.flags {
+  filter: drop-shadow(2px 4px 3px #73275855);
+}
+.flags b {
+  background-image:
+    var(--weave), linear-gradient(100deg, #60133130, #fffa, transparent 60%) !important;
+}
+.shutter {
+  background: repeating-linear-gradient(
+    #f4effa,
+    #b0aaca 5px,
+    #8a839d 13px,
+    #494968 16px
+  );
+  box-shadow:
+    inset 2px 4px 10px #32314c88,
+    0 0 0 2px #fff6;
+}
+.bathTrim {
+  background: var(--ceramic), linear-gradient(90deg, #70cdd1, #94e1ee);
+  background-size:
+    21px 100%,
+    cover;
+}
+.bubbles {
+  filter: drop-shadow(1px 3px 2px #306e9d77);
+}
+.road:not(.road0) {
+  box-shadow:
+    0 -3px #835e537a,
+    inset 0 5px 5px #47364644;
+}
+.road1 {
+  background: var(--suede), linear-gradient(#736985, #918da9);
+}
+#scene .fence {
+  filter: drop-shadow(2px 3px 2px #4335296b);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #fffceb,
+      #f1c992 17px,
+      #9d7256 20px,
+      transparent 20px 28px
+    ),
+    linear-gradient(transparent 40%, #fff4cf 40%, #dcad83 54%, transparent 54%);
+}
+#scene[data-room="6"] #floor:before {
+  background: linear-gradient(#1d4e3044, transparent 55%, #ffffff1f);
+}
+@media (max-height: 550px) {
+  body main aside button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  main:not(.closet) aside {
+    padding-block: 5px 10px;
+  }
+}
+body main:not(.closet),
+body main.closet {
+  background:
+    var(--photo-leather) center/245px,
+    radial-gradient(ellipse at 38% 10%, #c797ec, #8b48bc);
+  background-blend-mode: soft-light;
+}
+body main nav,
+.cupboards b {
+  background:
+    var(--photo-oak) center/260px,
+    linear-gradient(#ffd99e, #d58d54);
+  background-blend-mode: soft-light;
+}
+body main:not(.closet) aside,
+.rack {
+  background:
+    var(--weave),
+    var(--photo-linen) center/195px,
+    linear-gradient(#d9bdec, #f6ddff);
+  background-blend-mode: normal, soft-light;
+}
+#scene .passage {
+  background:
+    var(--photo-oak) center/185px,
+    var(--paint);
+  background-blend-mode: soft-light;
+}
+body #book:not(.globeDialog) {
+  background:
+    var(--photo-linen) center/270px,
+    #fff2d9;
+  background-blend-mode: soft-light;
+}
+body .rack {
+  background-color: #faebd9;
+}
+body main #scene .floor {
+  background-position: center;
+}
+@media (max-height: 540px) {
+  body main header {
+    min-height: 54px;
+    padding-block: 4px 9px;
+  }
+  body main header button {
+    padding: 7px 12px;
+  }
+  body:has(main) #settings {
+    width: 40px;
+    height: 40px;
+    top: 5px;
+    font-size: 21px;
+    padding: 5px;
+  }
+  body main nav {
+    padding-block: 3px 8px;
+  }
+  body main nav span {
+    font-size: 1.2em;
+  }
+  body main aside {
+    height: 78px;
+  }
+  body main #allItems {
+    height: 44px;
+    bottom: 7px;
+  }
+  body #tools footer {
+    bottom: 137px !important;
+  }
+}

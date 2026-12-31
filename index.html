@@ -38,7 +38,6 @@
       box-shadow:
         0 4px #be92df,
         0 6px 10px #49207033;
-
     }
     button:active {
       transform: translateY(3px);
@@ -380,12 +379,14 @@
         localStorage.angelVersion = assetVersion;
       } catch {}
     }
-    const asset = (file) => file + "?v=12-" + assetVersion;
+    const asset = (file) => file + "?v=13-" + assetVersion;
     for (const file of [
       "look.css",
       "brincar.css",
       "ambientes.css",
       "acabamento.css",
+      "materiais.css",
+      "globo.css",
     ]) {
       const sheet = document.createElement("link");
       sheet.rel = "stylesheet";
@@ -504,6 +505,8 @@
         "vida.js",
         "acabamento.js",
         "tempo.js",
+        "materiais.js",
+        "globo.js",
       ];
       let failed = false;
       for (const file of scripts) {

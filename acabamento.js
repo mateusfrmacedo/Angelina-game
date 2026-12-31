@@ -5,7 +5,37 @@ document.body.insertAdjacentHTML(
 );
 const paints = new Set();
 function finishArt(s) {
-  return String(s).replace(
+  const detailed = String(s).replace(
+    /<rect x="([^"]+)" y="([^"]+)" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)" fill="(#[a-f\d]{6})"\/>/gi,
+    (original, x, y, width, height, rx, fill) => {
+      if (width < 12 || height < 6 || width * height < 210) return original;
+      const timber = [wood, "#925038", "#af7354"].includes(fill);
+      const glass = ["#a9e5f6", "#9bdef0", "#c1eeff", "#abecff"].includes(fill);
+      const kind = timber ? "oak" : rx >= 8 ? "leather" : "linen";
+      const surface = glass
+        ? ""
+        : original.replace(fill, "url(#texture-" + kind + ")");
+      const radius = Math.min(rx, width / 2, height / 2);
+      const gleam =
+        "M" +
+        (+x + radius + 1) +
+        " " +
+        (+y + 2) +
+        "h" +
+        Math.max(1, width - 2 * radius - 2);
+      return (
+        original +
+        '<g opacity="' +
+        (timber ? 0.36 : 0.14) +
+        '" stroke="none">' +
+        surface +
+        '</g><path fill="none" stroke="#ffffff" opacity=".53" stroke-width="1.2" d="' +
+        gleam +
+        '"/>'
+      );
+    },
+  );
+  return detailed.replace(
     /<(ellipse|path|rect|circle|polygon)\b([^>]*?)fill="#([a-f\d]{6})"/gi,
     (_, tag, attrs, hex) => {
       const round = tag === "ellipse" || tag === "circle",
@@ -26,15 +56,16 @@ function finishArt(s) {
         const stops = (
           round
             ? [
-                [0, 0.39],
+                [0, 0.48],
                 [0.58, 0.03],
-                [0.95, -0.22],
+                [0.95, -0.29],
                 [1, -0.13],
               ]
             : [
                 [0, 0.36],
                 [0.07, 0.19],
-                [0.48, 0],
+                [0.38, 0.07],
+                [0.63, -0.02],
                 [0.88, -0.08],
                 [0.97, -0.21],
                 [1, -0.08],
@@ -55,7 +86,7 @@ function finishArt(s) {
                 "</radialGradient>"
             : '<linearGradient id="' +
                 id +
-                '" x2="0" y2="1">' +
+                '" x2=".1" y2="1">' +
                 stops +
                 "</linearGradient>",
         );

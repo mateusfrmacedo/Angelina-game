@@ -14,7 +14,7 @@ const r = (x, y, w, h, c, k = 6) =>
     `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`,
   p = (d, c = "none") => `<path d="${d}" fill="${c}"/>`,
   svg = (s, v = "0 0 120 100") =>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" stroke="#60374a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${v === "0 0 120 100" && typeof finishArt === "function" ? finishArt(s) : s}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" stroke="#60374a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${typeof finishArt === "function" ? finishArt(s) : s}</svg>`,
   pair = (f) => f(0) + f(1),
   w = "#fff8df",
   wood = "#d78a58",

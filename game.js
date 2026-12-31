@@ -72,7 +72,9 @@ function settingsMenu() {
     '<div class="preferences"><h2>Configurações</h2>' +
       '<button id="sound" onclick="toggleAudio()"></button>' +
       (state.started ? btn("💾 Salvar progresso", "manualSave()") : "") +
-      ($("scene") ? btn("⌂ Tela inicial", "book.close();cover()") : "") +
+      ($("scene") || $("panorama")
+        ? btn("⌂ Tela inicial", "book.close();cover()")
+        : "") +
       btn("↻ Atualizar jogo", "refreshGame()") +
       '<output id="saveNote" aria-live="polite"></output>' +
       btn("Voltar", "book.close()", true) +
@@ -402,6 +404,7 @@ function edit(k) {
 function draw() {
   stopRain();
   $("pause")?.remove();
+  if (state.destination != null) return drawTour();
   let scrollTabs = document.querySelector("nav")?.scrollLeft || 0;
   let scrollMenu = document.querySelector("aside")?.scrollLeft || 0;
   save();
@@ -412,6 +415,7 @@ function draw() {
     "<main><header>" +
     btn("⌂ " + rooms[state.room], "visit()") +
     btn(exterior.night ? "🌙" : exterior.cold ? "❄️" : "☀️", "weather()") +
+    btn("🌎 Mundo", "globeMenu()", true) +
     btn(esc(state.name), "intro()") +
     btn("💧 📖 " + (state.points || 0) + " pts", "habits()") +
     btn("⛶", "full()") +
@@ -477,6 +481,7 @@ function draw() {
   }
   decorate(h);
   interior(h);
+  dressRoom(h);
   applyWeather(scene, state.room);
   skyMotion(state.room);
   if (exterior.effect === 1) startRain(scene, state.room === 6);
@@ -604,7 +609,7 @@ function finishMenu(i) {
   );
 }
 function decorate(h) {
-  let [a, b, c] = (h.finish ??= [0, 0, 0]),
+  let [a] = (h.finish ??= [0, 0, 0]),
     win = $("window");
   if (a === 1)
     win.style.cssText =
@@ -615,18 +620,4 @@ function decorate(h) {
     scenery[h.view || 0];
   if (a === 3) win.innerHTML = "<i></i><i></i>";
   if (a === 4) win.hidden = true;
-  if (b)
-    $("scene").style.backgroundImage = [
-      "",
-      "repeating-linear-gradient(90deg,#ffffff44 0 24px,transparent 24px 48px)",
-      "none",
-      "repeating-linear-gradient(#fff3 0 21px,transparent 21px 42px),repeating-linear-gradient(90deg,#fff3 0 21px,transparent 21px 42px)",
-    ][b];
-  if (c)
-    $("floor").style.backgroundImage = [
-      "",
-      "repeating-linear-gradient(#fff8 0 2px,transparent 2px 50px),repeating-linear-gradient(90deg,#fff8 0 2px,transparent 2px 50px)",
-      "repeating-radial-gradient(#fff5,#54221a11 2px)",
-      "repeating-linear-gradient(45deg,#65312833 0 3px,transparent 3px 25px),repeating-linear-gradient(-45deg,#65312822 0 3px,transparent 3px 25px)",
-    ][c];
 }

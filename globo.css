@@ -1,0 +1,316 @@
+body #book.globeDialog {
+  width: min(94vw, 920px);
+  max-height: 97dvh;
+  padding: 6px;
+  background:
+    radial-gradient(circle, #fff9 1px, transparent 1.5px) 0 0/64px 73px,
+    radial-gradient(circle, #fff5 1px, transparent 2px) 25px 11px/83px 55px,
+    radial-gradient(#9160ce, #402172 74%);
+  color: #fff3bf;
+}
+#book .planet h2 {
+  margin: 0.12em;
+  text-shadow: 0 3px 1px #522456;
+}
+.earth {
+  position: relative;
+  width: min(65dvh, 61vw);
+  aspect-ratio: 1;
+  margin: 6px auto;
+  border-radius: 50%;
+  background: var(--brass);
+  box-shadow:
+    0 4px #864524,
+    0 8px 18px #221338aa,
+    0 0 42px #a1f4ff6b;
+}
+.earth > svg {
+  width: 100%;
+  transform: rotate(-9deg);
+}
+body #book .earth button {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: clamp(13px, 2.25vmin, 21px);
+  white-space: nowrap;
+  max-width: none;
+  padding: 0.55em 0.8em;
+}
+#book .earth button:after {
+  content: "";
+  position: absolute;
+  bottom: -13px;
+  left: 46%;
+  border-top: 10px solid #b36d39;
+  border-inline: 7px solid transparent;
+}
+.planet > button {
+  min-width: 125px;
+}
+.tour header strong {
+  color: #fff4ce;
+  text-shadow: 0 2px #57346a;
+  white-space: nowrap;
+  font-size: 1.25em;
+}
+.walk {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 5px solid #f5cf86;
+  border-radius: 20px;
+  margin: 0 1.5%;
+  isolation: isolate;
+}
+#panorama {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+#track {
+  display: flex;
+  height: 100%;
+  width: 300%;
+  position: relative;
+}
+.vista {
+  width: 33.333333%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.vista > svg {
+  display: block;
+  width: 100%;
+  height: 65%;
+}
+.paving {
+  height: 35%;
+  background:
+    var(--boards), linear-gradient(#84553644, #ffffcc77), var(--accent);
+  box-shadow: inset 0 9px 12px #6a384a55;
+  border-top: 6px solid ivory;
+}
+.openAir .paving {
+  background: var(--lawn), linear-gradient(#40774e77, #f3ffa376), var(--accent);
+}
+.vista strong {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--oak);
+  color: #502547;
+  font-size: clamp(16px, 3.1vmin, 30px);
+  text-shadow: 0 1px #fff9;
+  border: 3px solid #ffecba;
+  border-radius: 12px;
+  box-shadow:
+    0 4px #874738,
+    0 7px 9px #41213966;
+  padding: 0.35em 1.2em;
+}
+#track .prop {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  aspect-ratio: 1.2;
+  width: auto;
+  background: none;
+  box-shadow: none !important;
+  border: none;
+  padding: 0;
+  filter: drop-shadow(2px 6px 4px #42273950);
+  touch-action: pan-x;
+}
+#track .prop svg,
+.traveller svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#track .held {
+  touch-action: none;
+  outline: 3px dashed #fff;
+  z-index: 3;
+  background: #8b42d844;
+  cursor: grab;
+}
+.traveller {
+  position: absolute;
+  bottom: 3%;
+  height: 55%;
+  left: 46%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(3px 6px 4px #40244255);
+}
+.traveller:before,
+.prop:before {
+  content: "";
+  position: absolute;
+  inset: 95% 6% -4%;
+  background: radial-gradient(ellipse, #471e2699, transparent 71%);
+  z-index: -1;
+}
+.walk > button {
+  position: absolute;
+  top: 44%;
+  font-size: 36px;
+  line-height: 1;
+  padding: 1px 12px 8px;
+  background: var(--ivory);
+  box-shadow: var(--key);
+}
+.walk > button:disabled {
+  visibility: hidden;
+}
+.prev {
+  left: 8px;
+}
+.next {
+  right: 8px;
+}
+.tourBar {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  gap: 14px;
+  padding: 12px 8px 16px;
+  color: #fff7d3;
+  white-space: nowrap;
+}
+.tourBar button {
+  background: var(--ivory);
+  box-shadow: var(--key);
+  min-width: 48px;
+}
+.fitPreview svg {
+  height: 30dvh;
+}
+@media (max-height: 560px) {
+  .earth {
+    width: 61dvh;
+  }
+  body #book .earth button {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .planet > button {
+    padding: 4px 15px;
+  }
+  body #book.globeDialog {
+    max-height: 99dvh;
+  }
+  .tour header strong {
+    font-size: 1em;
+  }
+}
+body #book .earth button,
+.tourBar button:not(.on),
+.walk > button {
+  color: #552674;
+}
+.tourBar small {
+  font-size: 0.88em;
+}
+.tourBar button {
+  flex-shrink: 0;
+}
+.tourBar {
+  padding-inline: 18px;
+}
+body #book .earth button:active {
+  transform: translate(-50%, -48%);
+}
+.vista:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(117deg, #ffffed33, transparent 40%, #44275e16), var(--suede);
+  box-shadow: inset 0 -14px 22px -19px #66253780;
+}
+.paving {
+  background:
+    var(--photo-plank) center/440px 300px,
+    var(--accent);
+  background-blend-mode: soft-light;
+}
+.openAir .paving {
+  background:
+    var(--lawn),
+    var(--photo-grass) center/235px,
+    color-mix(in srgb, #82c855 60%, var(--accent));
+  background-blend-mode: normal, overlay;
+}
+.promenade .paving {
+  background:
+    var(--photo-stone) center/440px,
+    var(--accent);
+  background-blend-mode: soft-light;
+}
+.vista strong {
+  background:
+    var(--photo-oak) center/220px,
+    #ffc680;
+  background-blend-mode: soft-light;
+}
+#track .prop {
+  outline-offset: -2px;
+}
+#track .prop:active {
+  transform: translate(-50%, -100%);
+  box-shadow: none !important;
+}
+#track .prop.held {
+  box-shadow: inset 0 1px 12px #48195566 !important;
+}
+#track .prop.held:after {
+  content: "✥";
+  color: white;
+  background: #7226ac;
+  border-radius: 50%;
+  font-size: 22px;
+  position: absolute;
+  right: -5px;
+  top: -8px;
+  width: 32px;
+  height: 32px;
+}
+@media (max-height: 560px) {
+  .tourBar {
+    padding: 6px 12px 10px;
+  }
+  .tourBar button {
+    padding: 6px 12px;
+  }
+  .tourBar small {
+    display: none;
+  }
+}
+.tour .waterJets {
+  animation: hop 1s infinite alternate;
+}
+#track .prop.held svg {
+  pointer-events: none;
+}
+@media (max-height: 500px) {
+  body #book .earth button {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  body #book .planet h2 {
+    font-size: 18px;
+  }
+  .tour header strong {
+    font-size: 14px;
+  }
+}

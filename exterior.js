@@ -209,7 +209,16 @@ function facade() {
   return svg(
     r(10, 32, 100, 64, colors[paint], 2) +
       r(85, 7, 12, 26, wood) +
+      '<g stroke="none">' +
+      repeatArt(6, (j) =>
+        line("M11 " + (45 + j * 9) + "H109", "#83534428", 1),
+      ) +
+      "</g>" +
       p(roofPath, colors[roof]) +
+      '<g stroke="none">' +
+      p(roofPath, "url(#scales)") +
+      "</g>" +
+      line("M10 41H110", "#45143245", 4) +
       repeatArt(3, (j) =>
         line(
           "M" +
@@ -228,6 +237,7 @@ function facade() {
         let x = 29 + 62 * j;
         return (
           r(x - 11, 48, 22, 24, panes, [9, 1, 12, 2][glass]) +
+          line("M" + (x - 8) + " 59l8 -8m0 10l8 -8", "#ffffff99", 1.6) +
           p("M" + x + " 49v22m-11 -11h22") +
           r(x - 13, 73, 26, 4, w) +
           flower(x - 6, 72, 0.42) +
@@ -244,6 +254,8 @@ function facade() {
         p("M60 53V95"),
         r(51, 56, 18, 17, panes),
       ][gate] +
+      r(50, 77, 20, 15, "#61304219", 2) +
+      line("M51 90V78h12", "#ffffff80", 0.9) +
       e(67, 79, 2, 2, gold) +
       r(41, 94, 38, 5, w, 1) +
       extraHome,
