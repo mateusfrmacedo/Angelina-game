@@ -75,7 +75,12 @@ function settingsMenu() {
       ($("scene") || $("panorama")
         ? btn("⌂ Tela inicial", "book.close();cover()")
         : "") +
-      btn("Meus avatares", "profiles()") +
+      (state.started
+        ? btn(
+            state.people.length ? "Meus avatares" : "Meu avatar",
+            "profiles()",
+          )
+        : "") +
       btn("↻ Atualizar jogo", "refreshGame()") +
       '<output id="saveNote" aria-live="polite"></output>' +
       btn("Voltar", "book.close()", true) +
@@ -213,10 +218,6 @@ function cover() {
     '<div class="welcomeDoll">' +
       styled(state, undefined, "coverLook") +
       "</div>",
-  );
-  $("logo").insertAdjacentHTML(
-    "beforeend",
-    '<button class="makeAvatar" onclick="profiles()">＋ Novo avatar</button>',
   );
   if (state.started) {
     $("start").textContent = "▶ Continuar";

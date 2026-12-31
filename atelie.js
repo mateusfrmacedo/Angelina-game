@@ -45,24 +45,18 @@ function activeProfile() {
   return Object.fromEntries(profileFields.map((k) => [k, state[k]]));
 }
 function profiles() {
-  const active = state.started
-    ? "<h3>" +
+  modal(
+    (state.people.length ? "<h2>Meus avatares</h2>" : "<h2>Meu avatar</h2>") +
+      "<h3>" +
       esc(state.name) +
       "</h3>" +
-      btn("Editar avatar", "editAvatar(false)") +
-      btn("Guarda-roupa", "openCloset()", true)
-    : "";
-  modal(
-    "<h2>Meus avatares</h2>" +
-      active +
+      btn("Editar avatar", "editAvatar()") +
+      btn("Guarda-roupa", "openCloset()", true) +
       "<div>" +
       state.people
         .map((a, i) => btn(esc(a.name), "switchProfile(" + i + ")"))
         .join("") +
-      "</div>" +
-      btn("＋ Criar novo avatar", "editAvatar(true)", true) +
-      (!state.started ? btn("Jogar com Angelina", "intro()") : "") +
-      "<p>A casa e os pontos são compartilhados. Cada avatar tem seu próprio guarda-roupa.</p>",
+      "</div>",
   );
 }
 function openCloset() {
@@ -80,19 +74,8 @@ function switchProfile(i) {
   openCloset();
 }
 let draft = null;
-function editAvatar(fresh) {
-  draft = fresh
-    ? {
-        name: "",
-        avatar: { body: 0, skin: 1 },
-        textiles: [],
-        looks: [],
-        look: [1, 0, 0, 0, 0, 0, 0, 0],
-        ink: [],
-        print: 3,
-      }
-    : JSON.parse(JSON.stringify(activeProfile()));
-  draft.fresh = fresh;
+function editAvatar() {
+  draft = JSON.parse(JSON.stringify(activeProfile()));
   drawDesigner();
 }
 function drawDesigner() {
@@ -100,7 +83,7 @@ function drawDesigner() {
   const previous = book.querySelector(".designer .fitList")?.scrollTop || 0;
   modal(
     '<section class="designer"><div class="fitSide"><h2>' +
-      (draft.fresh ? "Novo avatar" : "Meu avatar") +
+      "Meu avatar" +
       '</h2><div class="fitPreview">' +
       styled(draft, undefined, "draft") +
       "</div>" +
@@ -141,10 +124,6 @@ function drawDesigner() {
 function selectBody(i) {
   draft.avatar.body = i;
   if (i !== 0) draft.avatar.original = false;
-  if (draft.fresh) {
-    draft.look[0] = [1, 4, 7, 6][i];
-    draft.look[1] = i === 3 ? 1 : 0;
-  }
   drawDesigner();
 }
 function storeAvatar() {
@@ -154,11 +133,6 @@ function storeAvatar() {
     return;
   }
   draft.name = draft.name.trim();
-  if (draft.fresh) {
-    if (state.started) state.people.push(activeProfile());
-    else if (!draft.avatar.original)
-      state.people.push({ ...activeProfile(), name: "Angelina" });
-  }
   if (draft.avatar.photo && draft.newPhoto)
     state.photos[draft.avatar.photo] = draft.newPhoto;
   for (const k of profileFields) state[k] = draft[k];

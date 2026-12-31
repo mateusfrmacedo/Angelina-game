@@ -119,13 +119,6 @@ body #book .modalBody:has(.planet) {
   pointer-events: none;
   z-index: 0;
 }
-#logo .makeAvatar {
-  display: block;
-  font-size: clamp(16px, 2.5vmin, 28px);
-  margin: 1.1em auto 0;
-  background: var(--ivory);
-  box-shadow: var(--key);
-}
 body main header button:nth-child(4) {
   max-width: 20vw;
   overflow-wrap: anywhere;
@@ -367,10 +360,6 @@ body main.closet .rack {
   }
   #book .fitSide h2 {
     font-size: 17px;
-  }
-  #logo .makeAvatar {
-    margin-top: 10px;
-    font-size: 14px;
   }
 }
 .singFrame {
