@@ -24,7 +24,7 @@ const r = (x, y, w, h, c, k = 6) =>
     `<g transform="translate(${x} ${y}) scale(${a})" stroke="none">${[0, 60, 120, 180, 240, 300].map((t) => `<ellipse rx="3" ry="6" cy="-5" transform="rotate(${t})" fill="white"/>`).join("")}${e(0, 0, 3, 3, gold)}</g>`;
 function girl([t, b, g, s]) {
   let shirt = ["#315594", colors[1], colors[2], colors[0]][t],
-    shoe = [colors[0], colors[1], gold, colors[4]][s];
+    shoe = state.ink[3] || [colors[0], colors[1], gold, colors[4]][s];
   return svg(
     `<defs><pattern id="stripe" width="10" height="10" patternUnits="userSpaceOnUse" stroke="none">${r(0, 0, 10, 10, "white", 0) + r(0, 0, 10, 4, "#ffbcd2", 0) + r(0, 5, 10, 3, "#91dedb", 0)}</pattern></defs>` +
       pair((i) => r(32 + i * 21, 133, 15, 83, "#ffc39b", 7)) +
@@ -39,7 +39,9 @@ function girl([t, b, g, s]) {
           : b === 2
             ? "M29 135H71L82 173Q50 181 18 173Z"
             : "M29 134H71L72 175H52L50 155L48 175H28Z",
-        ["url(#stripe)", "#5489ca", "#e692d3", "#7553b1", "#549acf"][b],
+        ["url(#stripe)", "#5489ca", "#e692d3", "#7553b1", "#549acf", "#ff725b"][
+          b
+        ],
       ) +
       p(
         "M40 87Q50 99 60 87L73 90L81 107L70 112L68 108L73 139Q50 147 27 139L32 108L30 112L19 107L27 90Z",
@@ -196,10 +198,13 @@ function avatar() {
     ink,
     print,
   } = state;
-  let body = girl(state.look),
+  let body = girl([t, b, 0, s]),
     top = ink[0] || ["#315594", "#f886bc", "#64cfbe", "#ab86ff", "#f88c63"][t],
     bottom =
-      ink[1] || ["url(#stripe)", "#5489ca", "#e692d3", "#7553b1", "#549acf"][b];
+      ink[1] ||
+      ["url(#stripe)", "#5489ca", "#e692d3", "#7553b1", "#549acf", "#ff725b"][
+        b
+      ];
   let shapes = [
     "M29 86L36 86Q46 103 69 103L70 139H29Z",
     "M40 87Q50 99 60 87L73 90L81 107L70 112L68 108L73 139Q50 147 27 139L32 108L30 112L19 107L27 90Z",
@@ -243,7 +248,14 @@ function avatar() {
       .slice(0, body.indexOf('<path d="M40 87'))
       .replace(
         'fill="' +
-          ["url(#stripe)", "#5489ca", "#e692d3", "#7553b1", "#549acf"][b] +
+          [
+            "url(#stripe)",
+            "#5489ca",
+            "#e692d3",
+            "#7553b1",
+            "#549acf",
+            "#ff725b",
+          ][b] +
           '"',
         'fill="' + bottom + '"',
       ) +
@@ -293,4 +305,136 @@ function pet(n, c) {
           e(60, 56, 5, 3, dark) +
           p("M55 61Q60 66 65 61")),
   );
+}
+function styled() {
+  let { look: l, ink: k } = state,
+    [t, b, g, s, , ear, hair, hat] = l;
+  let base = avatar(),
+    back = "",
+    front = "",
+    accent = k[6] || "#ee759f",
+    metal = k[5] || gold,
+    cap = k[7] || colors[0];
+  let thread =
+    '<g stroke="white" stroke-width=".8" stroke-dasharray="2 1" opacity=".85">';
+  if (hair)
+    back = pair((i) => {
+      let x = 15 + i * 70;
+      return (
+        (hair === 1
+          ? e(x, 70, 13, 40, "url(#hair)")
+          : hair === 2
+            ? e(x + 7 - i * 14, 17, 15, 16, "url(#hair)")
+            : [0, 1, 2, 3, 4]
+                .map((j) =>
+                  e(x + (j % 2) * 4, 55 + j * 10, 10 - j, 9, "url(#hair)"),
+                )
+                .join("")) +
+        r(x - 7, hair === 2 ? 23 : hair === 1 ? 36 : 97, 14, 6, accent)
+      );
+    });
+  if (ear)
+    front += pair((i) => {
+      let x = 17 + i * 67;
+      return ear === 1
+        ? e(x, 68, 3, 3, metal)
+        : ear === 2
+          ? `<g stroke="${metal}">${e(x, 71, 4, 6, "none")}</g>`
+          : p("M" + x + " 65v6") + e(x, 74, 4, 5, metal) + flower(x, 74, 0.37);
+    });
+  if (hat)
+    front +=
+      hat === 3
+        ? p("M13 35Q50 -25 87 35Q50 -12 13 35", cap) + flower(24, 21, 1.25)
+        : p("M10 33Q14 -9 50 -8Q86 -8 90 33Z", cap) +
+          thread +
+          p("M50 -6Q66 10 61 29M15 27Q50 20 86 27") +
+          "</g>" +
+          (hat === 1
+            ? e(62, 31, 36, 6, cap)
+            : hat === 2
+              ? e(50, 32, 49, 8, cap) + flower(22, 26, 1)
+              : r(9, 23, 82, 13, cap) + e(50, -9, 10, 10, cap));
+  if (g)
+    front += `<g transform="rotate(-4 50 51)" stroke="${k[2] || [0, dark, "#d24390", "#644098", "#36293f"][g]}" stroke-width="2">${pair((i) => (g === 1 ? e(39 + i * 22, 51, 10, 9, "url(#glass)") : r(29 + i * 22, 43, 20, 16, g === 4 ? "#302640dc" : "url(#glass)", g === 2 ? 7 : 3))) + p("M49 51h2M29 48l-7 -2M71 48l7 -2")}</g><g stroke="white" stroke-width="1" opacity=".8">${p("M33 52l4 -5M56 50l4 -5")}</g>`;
+  if (b !== 1 && b !== 2 && t !== 3) {
+    let y = b === 5 ? 162 : 175;
+    if (b === 5)
+      base = base.replace(
+        "L72 175H52L50 155L48 175H28",
+        "L72 162H52L50 155L48 162H28",
+      );
+    front +=
+      thread +
+      p("M30 " + (y - 4) + "h16m8 0h16M30 144q10 10 12 0M58 144q2 10 12 0") +
+      "</g>";
+    if (b === 3)
+      front += pair(
+        (i) =>
+          r(29 + i * 28, 151, 14, 14, k[1] || "#9778de", 2) +
+          p("M" + (29 + i * 28) + " 156h14"),
+      );
+  }
+  front += pair((i) => {
+    let x = 29 + i * 23;
+    return (
+      (s === 3 ? r(x, 201, 19, 16, k[3] || colors[4]) : "") +
+      '<g stroke="white" stroke-width="1.6">' +
+      p("M" + (x + 4) + " 211h10m-10 4h10") +
+      "</g>" +
+      (s === 1 ? flower(x + 9, 215, 0.75) : "")
+    );
+  });
+  let defs =
+    '<defs><linearGradient id="hair"><stop stop-color="#48211b"/><stop offset=".48" stop-color="#9c5d33"/><stop offset="1" stop-color="#451f16"/></linearGradient><linearGradient id="glass" x2="1" y2="1"><stop stop-color="#fff9"/><stop offset="1" stop-color="#7fcfff21"/></linearGradient></defs>';
+  return base
+    .replace("0 0 100 230", "0 -21 100 251")
+    .replace("</defs>", "</defs>" + defs + back)
+    .replace("</svg>", front + "</svg>");
+}
+function furniture(n, c, d) {
+  let shine =
+    '<g stroke="white" opacity=".55">' + p("M25 47L41 31M38 47L54 31") + "</g>";
+  let options = {
+    Panorâmica:
+      r(7, 80, 106, 10, wood) +
+      r(55, 65, 10, 18, dark) +
+      r(2, 8, 116, 63, c) +
+      r(7, 13, 106, 53, "#39395c") +
+      shine,
+    Duplex:
+      r(24, 3, 72, 94, c) +
+      p("M60 3V97M52 28V55M68 28V55") +
+      r(30, 31, 16, 24, dark) +
+      r(33, 40, 10, 12, "#b7e6ec"),
+    Recamier:
+      r(7, 21, 106, 62, c, 22) +
+      pair(
+        (i) =>
+          r(12 + i * 49, 35, 47, 32, w, 11) +
+          e(35 + i * 49, 51, 5, 5, c) +
+          r(14 + i * 82, 78, 10, 18, wood),
+      ) +
+      r(6, 61, 108, 24, c, 12),
+    Abajur:
+      r(34, 85, 52, 11, wood) +
+      e(60, 70, 19, 21, c) +
+      p("M21 53C21 -10 99 -10 99 53Z", c) +
+      r(18, 48, 84, 10, gold) +
+      flower(60, 30, 1.2),
+    Escrivaninha:
+      r(12, 40, 11, 57, wood) +
+      r(75, 40, 35, 57, wood) +
+      pair(
+        (i) => r(77, 44 + i * 25, 31, 23, c) + e(92, 55 + i * 25, 4, 4, gold),
+      ) +
+      r(4, 29, 112, 13, c),
+    Pufe: e(60, 68, 48, 29, c) + e(60, 54, 48, 23, c) + flower(60, 54, 1.4),
+    Berço:
+      r(10, 49, 100, 34, c) +
+      [10, 33, 56, 79, 102].map((x) => r(x, 26, 8, 58, wood)).join("") +
+      r(6, 24, 108, 10, wood) +
+      pair((i) => r(10 + i * 92, 82, 8, 15, wood)),
+  };
+  return options[n] ? svg(options[n]) : art(n, c, d);
 }

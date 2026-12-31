@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
 let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
   groups = ["Móveis", "Enfeites", "Bonecas", "Look", "Pets", "Casa"],
   lists = [
-    "Cama Sofá Poltrona Mesa Banco Armário Cômoda Estante Geladeira Fogão TV",
+    "Cama Sofá Poltrona Mesa Banco Armário Cômoda Estante Geladeira Fogão TV Abajur Panorâmica Duplex Recamier Escrivaninha Pufe Berço",
     "Planta Flores Luz Tapete Quadro Espelho Livros Gato Urso",
     "Bia Lua Mel",
   ].map((x) => x.split(" "));
@@ -190,6 +190,7 @@ function award(i) {
 }
 function change(i) {
   tab = i;
+  document.querySelector("aside").scrollLeft = 0;
   sel = -1;
   draw();
 }
@@ -230,14 +231,20 @@ let wardrobe = [
     "Óculos",
     "Sapato",
     "Estampa",
+    "Brincos",
+    "Cabelo",
+    "Chapéu",
     "Favoritos",
   ],
   styles = [
     ["Babado", "Camiseta", "Regata", "Vestido", "Moletom"],
-    ["Short", "Calça", "Saia", "Bermuda", "Jardineira"],
-    ["Sem", "Redondo", "Rosa"],
-    ["Tênis", "Rosa", "Bota", "Azul"],
+    ["Short", "Calça", "Saia", "Bermuda", "Jardineira", "Short esportivo"],
+    ["Sem", "Redondo", "Oval", "Quadrado", "Sol"],
+    ["Tênis", "Floral", "Bota", "Cano alto"],
     ["Margaridas", "Coração", "Listras", "Lisa"],
+    ["Sem", "Pérolas", "Argolas", "Flores"],
+    ["Preso", "Maria-chiquinha", "Coques", "Tranças"],
+    ["Sem", "Boné", "Praia", "Tiara", "Gorro"],
   ];
 function wear(i) {
   if (part === 4) state.print = i;
@@ -246,7 +253,7 @@ function wear(i) {
     state.ink[part] = null;
     if (part === 1 && state.look[0] === 3) state.look[0] = 1;
   }
-  award([1, -1, 10, 7, 11][part]);
+  award([1, -1, 10, 7, 11, -1, -1, -1][part]);
 }
 function favorite(i) {
   if (i < 0)
@@ -260,7 +267,7 @@ function menu() {
   if (tab === 3)
     return (
       btn("‹ " + wardrobe[part] + " ▾", "pick() ", true) +
-      (part === 5
+      (part === 8
         ? btn("＋ Salvar", "favorite(-1)") +
           state.looks
             .map((_, i) => btn("♥ " + (i + 1), "favorite(" + i + ")"))
@@ -270,14 +277,17 @@ function menu() {
               btn(
                 s,
                 "wear(" + i + ")",
-                i === (part === 4 ? state.print : state.look[part]),
+                i === (part === 4 ? state.print : state.look[part] || 0),
               ),
             )
             .join("") +
-          (part < 2 ? paint("state.ink[part]=colors[@];draw()") : ""))
+          (part !== 4 ? paint("state.ink[part]=colors[@];draw()") : ""))
     );
   if (tab === 5)
     return (
+      btn("Janelas", "finishMenu(0)") +
+      btn("Papel de parede", "finishMenu(1)") +
+      btn("Revestimento", "finishMenu(2)") +
       btn("Parede", "palette(0)") +
       btn("Piso", "palette(1)") +
       ["Pequeno", "Médio", "Grande"]
@@ -293,7 +303,7 @@ function menu() {
   return (tab === 4 ? pets : lists[tab])
     .map((n, i) =>
       btn(
-        (tab === 4 ? pet(n, colors[i]) : art(n, colors[i % 6])) + n,
+        (tab === 4 ? pet(n, colors[i]) : furniture(n, colors[i % 6])) + n,
         "add('" + n + "')",
         state.pet === n,
       ),
@@ -303,7 +313,15 @@ function menu() {
 function pick() {
   modal(
     wardrobe
-      .map((x, i) => btn(x, "part=" + i + ";book.close();draw()", part === i))
+      .map((x, i) =>
+        btn(
+          x,
+          "part=" +
+            i +
+            ";document.querySelector('aside').scrollLeft=0;book.close();draw()",
+          part === i,
+        ),
+      )
       .join(""),
   );
 }
@@ -330,6 +348,7 @@ function edit(k) {
   award(k && lists[0].includes(o.n) ? 9 : -1);
 }
 function draw() {
+  let scrollMenu = document.querySelector("aside")?.scrollLeft || 0;
   save();
   let h = room(),
     o = h.stuff[sel],
@@ -349,7 +368,7 @@ function draw() {
       .map(({ n, x, y, c, d, h: size }, i) => {
         let me = n === "Eu";
         if (dressing && !me) return "";
-        return `<div class="item ${i === sel ? "chosen" : ""}" data-i="${i}" style="left:${dressing ? 50 : x}%;top:${dressing ? 99 : y}%;height:${dressing ? 98 : size * h.size}%;z-index:${me ? 2 : n === "Tapete" ? 0 : 1}">${me ? avatar() : pets.includes(n) ? pet(n, colors[c]) : art(n, colors[c], d)}</div>`;
+        return `<div class="item ${i === sel ? "chosen" : ""}" data-i="${i}" style="left:${dressing ? 50 : x}%;top:${dressing ? 99 : y}%;height:${dressing ? 98 : size * h.size}%;z-index:${me ? 2 : n === "Tapete" ? 0 : 1}">${me ? styled() : pets.includes(n) ? pet(n, colors[c]) : furniture(n, colors[c], d)}</div>`;
       })
       .join("") +
     '</section><div id="tools"></div><aside>' +
@@ -379,6 +398,8 @@ function draw() {
       btn("✓", "sel=-1;draw()") +
       "</footer>";
   let scene = $("scene");
+  decorate(h);
+  document.querySelector("aside").scrollLeft = scrollMenu;
   if (!dressing) {
     scene.style.width = (h.size > 1 ? 80 : h.size === 1 ? 92 : 100) + "%";
     scene.style.alignSelf = "center";
@@ -430,4 +451,49 @@ async function full() {
         btn("Entendi", "book.close()"),
     );
   }
+}
+function finishMenu(i) {
+  let choices = [
+    ["Arco", "Redonda", "Panorâmica", "Com cortinas", "Sem janela"],
+    ["Bolinhas", "Listras", "Liso", "Xadrez"],
+    ["Madeira", "Azulejo", "Tapete", "Espinha de peixe"],
+  ];
+  modal(
+    "<h2>" +
+      ["Janela", "Papel de parede", "Revestimento"][i] +
+      "</h2>" +
+      choices[i]
+        .map((n, j) =>
+          btn(
+            n,
+            "room().finish[" + i + "]=" + j + ";book.close();draw()",
+            room().finish[i] === j,
+          ),
+        )
+        .join(""),
+  );
+}
+function decorate(h) {
+  let [a, b, c] = (h.finish ??= [0, 0, 0]),
+    win = $("window");
+  if (a === 1)
+    win.style.cssText =
+      "border-radius:50%;width:auto;aspect-ratio:1;left:50%;transform:translateX(-50%)";
+  if (a === 2) win.style.cssText = "width:56%;left:22%;border-radius:12px";
+  if (a === 3) win.innerHTML = "<i></i><i></i>";
+  if (a === 4) win.hidden = true;
+  if (b)
+    $("scene").style.backgroundImage = [
+      "",
+      "repeating-linear-gradient(90deg,#ffffff44 0 24px,transparent 24px 48px)",
+      "none",
+      "repeating-linear-gradient(#fff3 0 21px,transparent 21px 42px),repeating-linear-gradient(90deg,#fff3 0 21px,transparent 21px 42px)",
+    ][b];
+  if (c)
+    $("floor").style.backgroundImage = [
+      "",
+      "repeating-linear-gradient(#fff8 0 2px,transparent 2px 50px),repeating-linear-gradient(90deg,#fff8 0 2px,transparent 2px 50px)",
+      "repeating-radial-gradient(#fff5,#54221a11 2px)",
+      "repeating-linear-gradient(45deg,#65312833 0 3px,transparent 3px 25px),repeating-linear-gradient(-45deg,#65312822 0 3px,transparent 3px 25px)",
+    ][c];
 }
