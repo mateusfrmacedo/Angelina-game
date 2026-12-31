@@ -156,6 +156,7 @@ const pets = [
   "Coelho",
 ];
 function pet(n, c) {
+  if (pets.indexOf(n) >= 7) return wildlife(n, c);
   let i = pets.indexOf(n),
     fur = [wood, w, "#8594b6", "#a76039", c, "#59ce86", w][i];
   let ears = pair((j) =>
@@ -188,6 +189,20 @@ function pet(n, c) {
   );
 }
 function furniture(n, c, d) {
+  if (botany.includes(n)) return gardenPot(n, c);
+  if (
+    ["Estante", "Biblioteca", "Estante escolar", ...library.slice(-4)].includes(
+      n,
+    )
+  )
+    return bookcase(n, c);
+  if (playground.includes(n)) return playArt(n, c);
+  if (vehicles.includes(n)) return garageArt(n, c, d);
+  if (classroom.includes(n)) return schoolArt(n, c);
+  if (bistro[n]) return bistroArt(n, c);
+  if (outdoor.includes(n)) return outdoorArt(n, c);
+  if (seriesMap[n]) return catalogDrawing(n, c);
+  if (lists[2].includes(n)) return dollPicture(n, c);
   if (smallThings.includes(n)) return collectionArt(n, c);
   const custom = extra(n, c) || design(n, c);
   if (custom) return custom;

@@ -55,6 +55,7 @@ function extra(n, c) {
     r(27, 9, 66, 82, c, 9) + r(33, 15, 29, 11, metal) + e(80, 20, 5, 5, gold);
   const fan =
     e(60, 42, 35, 35, snow) +
+    '<g class="fanBlade">' +
     [0, 120, 240]
       .map(
         (t) =>
@@ -65,6 +66,7 @@ function extra(n, c) {
           "</g>",
       )
       .join("") +
+    "</g>" +
     e(60, 42, 6, 6, metal);
   const drawings = {
     Maçã: () =>
@@ -189,7 +191,9 @@ function extra(n, c) {
       control +
       e(60, 56, 26, 26, snow) +
       e(60, 56, 20, 20, metal) +
-      p("M42 54Q54 45 77 56Q64 87 42 54", aqua),
+      '<g class="spinWash">' +
+      p("M42 54Q54 45 77 56Q64 87 42 54", aqua) +
+      "</g>",
     Ventilador: () => r(54, 53, 12, 39, metal) + r(29, 86, 62, 10, c) + fan,
     Liquidificador: () =>
       r(37, 65, 46, 30, c) +
@@ -333,15 +337,22 @@ function placeBonus(i) {
   sel = a.length - 1;
   award(4);
 }
+function flipPower(o) {
+  if (streetLight.includes(o.n)) o.manualLight = !lightsOn(o);
+  else o.on = !o.on;
+}
 function switchOn() {
   let o = room().stuff[sel];
-  o.on = !o.on;
+  flipPower(o);
   pop();
   draw();
 }
 function interact(o) {
+  if (library.includes(o.n)) return btn("Ler", "shelfAction()");
+  if (screenBounds[o.n] && o.on)
+    return btn("Desligar", "switchOn()") + btn("Canal", "channelUp()");
   if (powers.includes(o.n))
-    return btn(o.on ? "Desligar" : "Ligar", "switchOn()");
+    return btn(lightsOn(o) ? "Desligar" : "Ligar", "switchOn()");
   if (edible(o.n)) return btn("Comer", "eat()");
   return "";
 }

@@ -411,13 +411,19 @@ function collectionArt(n, c) {
 function moreMenu() {
   return collections[groups[tab]]
     .map((n, i) =>
-      btn(collectionArt(n, colors[i % 8]) + n, "placeMore(" + i + ")"),
+      btn(
+        collectionArt(n, colors[i % 8]) +
+          n +
+          (allowed(n) ? "" : " · " + rooms[onlyHere[n][0]]),
+        "placeMore(" + i + ")",
+      ),
     )
     .join("");
 }
 function placeMore(i) {
   const a = room().stuff,
     n = collections[groups[tab]][i];
+  if (!checkLocation(n)) return;
   a.push(
     item(
       n,
@@ -440,7 +446,10 @@ function dailySet() {
     const category = extraGroups[(day + offset) % 6];
     return [
       category,
-      collections[category][(Math.floor(day / 3) + j * 3) % 10],
+      collections[category].filter((n) => !onlyHere[n])[
+        (Math.floor(day / 3) + j * 3) %
+          collections[category].filter((n) => !onlyHere[n]).length
+      ],
     ];
   });
 }
@@ -476,7 +485,11 @@ function dailyPanel() {
   );
 }
 function edible(n) {
-  return treats.includes(n) || collections.Lanches.includes(n);
+  return (
+    treats.includes(n) ||
+    collections.Lanches.includes(n) ||
+    [4, 5].includes(bistro[n]?.[0])
+  );
 }
 function directory() {
   modal(

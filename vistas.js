@@ -9,9 +9,9 @@ const landscapes = [
   "Cidade iluminada",
   "Arco-íris",
 ];
-function landscape(i) {
+function landscape(i, afterDark = false) {
   if (!i) return "url(casa.jpg) left center/210% auto";
-  const night = i === 3 || i === 7,
+  const night = afterDark || i === 3 || i === 7,
     sun = i === 2;
   const repeat = (n, f) => Array.from({ length: n }, (_, j) => f(j)).join("");
   const gradient = (name, a, b) =>
@@ -181,3 +181,5 @@ function setView(i) {
   pop();
   draw();
 }
+
+const nightViews = landscapes.map((_, i) => landscape(i, true));

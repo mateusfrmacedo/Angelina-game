@@ -105,14 +105,37 @@ const normal = {
 const baseSize = (n) => normal[n] || 35;
 const finishes = [0, 1, 2, 4, 3, 5, 6, 7];
 function sectionMenu() {
-  return families
-    .map((f, i) =>
-      btn(
-        furniture(sections[f][0], colors[finishes[i % 8]]) + f,
-        "catalog(" + i + ")",
-      ),
-    )
-    .join("");
+  return (
+    btn("☰ Catálogo", "allFurniture()") +
+    families
+      .map((f, i) =>
+        btn(
+          furniture(sections[f][0], colors[finishes[i % 8]]) +
+            (f === "SalaDeAula" ? "Sala de aula" : f),
+          "catalog(" + i + ")",
+        ),
+      )
+      .join("")
+  );
+}
+function allFurniture() {
+  modal(
+    '<div class="shop"><h2>Móveis e decoração</h2><div class="samples">' +
+      families
+        .map((name, i) =>
+          btn(
+            '<span style="height:60px">' +
+              furniture(sections[name][0], colors[i % 8]) +
+              "</span>" +
+              (name === "SalaDeAula" ? "Sala de aula" : name),
+            "catalog(" + i + ")",
+          ),
+        )
+        .join("") +
+      "</div>" +
+      btn("Voltar", "book.close()") +
+      "</div>",
+  );
 }
 let groupIndex = 0,
   scaleIndex = 1,
@@ -127,7 +150,7 @@ function showModels() {
   let f = families[groupIndex];
   modal(
     '<div class="shop"><h2>' +
-      (swapping ? "Trocar modelo" : f) +
+      (swapping ? "Trocar modelo" : f === "SalaDeAula" ? "Sala de aula" : f) +
       '</h2><div class="sizes">' +
       (swapping
         ? "A posição, a cor e o tamanho serão mantidos."
@@ -152,7 +175,8 @@ function showModels() {
                 ],
               ) +
               "</span>" +
-              (labels[n] || n),
+              (labels[n] || n) +
+              (allowed(n) ? "" : " · " + rooms[onlyHere[n][0]]),
             "chooseModel(" + j + ")",
             swapping && room().stuff[sel].n === n,
           ),
@@ -166,9 +190,11 @@ function showModels() {
 function chooseModel(j) {
   let n = sections[families[groupIndex]][j],
     a = room().stuff;
+  if (!checkLocation(n)) return;
   book.close();
   if (swapping) {
     a[sel].n = n;
+    delete a[sel].manualLight;
     a[sel].on = false;
     draw();
     pop();
@@ -181,8 +207,14 @@ function chooseModel(j) {
   a.push(
     item(
       n,
-      [72, 38, 18, 82, 52].sort((x, y) => distance(y) - distance(x))[0],
-      n === "Lustre" ? 42 : n === "Parede" ? 47 : 86,
+      n.startsWith("Piscina")
+        ? 76
+        : [72, 38, 18, 82, 52].sort((x, y) => distance(y) - distance(x))[0],
+      n === "Lustre"
+        ? 42
+        : n === "Parede" || [4, 6, 11].includes(seriesMap[n]?.[0])
+          ? 47
+          : 86,
       Math.round(baseSize(n) * [0.72, 1, 1.32][scaleIndex]),
       finishes[(groupIndex + j) % 8],
     ),

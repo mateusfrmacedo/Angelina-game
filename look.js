@@ -217,7 +217,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     `<linearGradient id="${id + n}">${stops.map((v, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${v}"/>`).join("")}</linearGradient>`;
   defs +=
     grad("skin", ["#cb7955", "#ffc39c", "#ffcfab", "#f6aa7c", "#bd6747"]) +
-    grad("brown", ["#412119", "#75402b", "#ad6940", "#713a25", "#3f2016"]) +
+    grad("brown", mixHair(look[9])) +
     grad("fold", [
       "#370f4559",
       "#ffffff30",
@@ -277,6 +277,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         )
         .join(""),
     );
+  if (hair >= 6) back = moreHair(hair, brown, hairColor);
   let legs = both(
     p(
       "M27 149Q25 167 29 188C28 205 34 222 33 239L45 239Q44 217 46 200L49 155Z",
@@ -385,24 +386,25 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       (s === 3 ? e(42, 241, 3, 3, w) : ""),
   );
   let head = '<image href="face.png" width="100" height="93"/>';
+  head += tintHead(look[9], id) + smile(model, id);
   head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
-    head +=
-      hat === 3
-        ? fabric("M12 35Q50 -30 88 35Q50 -14 12 35Z", cap) +
-          flower(25, 19, 1.16)
-        : hat === 5
-          ? '<g transform="rotate(-23 28 10)">' +
-            bow(28, 10, cap, 1.55) +
-            "</g>"
-          : fabric("M10 31Q13 -9 50 -8Q87 -9 90 31Z", cap) +
-            line("M50 -6Q65 4 63 26M16 24Q50 17 84 24") +
-            (hat === 1
-              ? fabric("M11 30Q61 17 101 31Q74 45 11 30", cap) +
-                flower(47, 11, 0.73)
-              : hat === 2
-                ? e(50, 32, 55, 10, cap) + flower(22, 26, 1.15)
-                : r(9, 22, 82, 13, cap) + e(50, -10, 10, 10, cap));
+    head += headwear(
+      hat,
+      ink[7] || (hat === 11 ? "#e33e50" : "#a865de"),
+      fabric,
+      hair,
+    );
+  if (look[11])
+    head += hairDecoration(
+      look[11],
+      ink[11] || (look[11] === 11 ? "#fff6df" : "#e96694"),
+      hat,
+    );
+  if (look[10] === 5) {
+    head = '<g transform="rotate(5 50 72)">' + head + "</g>";
+    back = '<g transform="rotate(5 50 72)">' + back + "</g>";
+  }
   return `<svg viewBox="${view}" stroke="#55233799" stroke-width=".75" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs>${back + legs + arms + neck + (gowns ? "" : bottom) + top + shoes + head}</svg>`;
 }
 let zoomed = false;
@@ -437,7 +439,11 @@ function studio(scene) {
           ? "0 83 100 110"
           : part === 1 && i === 1
             ? "10 130 80 108"
-            : crops[part];
+            : part === 11
+              ? "-5 -21 110 70"
+              : part >= 9
+                ? "-12 -23 124 148"
+                : crops[part];
       return btn(
         "<span>" +
           (part === 5 && i
@@ -453,10 +459,10 @@ function studio(scene) {
     })
     .join("");
   const zoomView =
-    part === 2 || part === 5
+    part === 2 || part === 5 || part === 10
       ? "-3 -13 106 121"
-      : [6, 7].includes(part)
-        ? "0 -15 100 124"
+      : [6, 7, 9, 11].includes(part)
+        ? "-13 -24 126 152"
         : part === 3
           ? "6 175 88 84"
           : part === 1
@@ -464,7 +470,7 @@ function studio(scene) {
             : "-5 66 110 130";
   scene.innerHTML =
     '<div class="mirror"><div class="doll">' +
-    styled(state, zoomed ? zoomView : undefined) +
+    styled(reactionModel(), zoomed ? zoomView : undefined) +
     "</div>" +
     btn(zoomed ? "Corpo inteiro" : "Ampliar", "zoomed=!zoomed;draw()") +
     '</div><div class="rack ' +
@@ -480,37 +486,51 @@ function studio(scene) {
     "</div>" +
     (part === 8
       ? btn("♥ Salvar este look", "favorite(-1);pop()", true)
-      : part === 4
-        ? ""
-        : (part === 6 ? "<small>Cor dos laços</small>" : "") +
-          '<div class="swatches">' +
-          swatches
-            .map(
-              (c, i) =>
-                '<button aria-label="Cor ' +
-                (i + 1) +
-                '" style="background:' +
-                c +
-                '" class="' +
-                (state.ink[part] === c ? "active" : "") +
-                '" onclick="tint(' +
-                i +
-                ')"></button>',
-            )
-            .join("") +
-          "</div>") +
+      : [9, 10].includes(part)
+        ? part === 10
+          ? "<small>Automática muda a expressão ao trocar o look.</small>"
+          : ""
+        : part === 4
+          ? ""
+          : (part === 6 ? "<small>Cor dos laços</small>" : "") +
+            '<div class="swatches">' +
+            swatches
+              .map(
+                (c, i) =>
+                  '<button aria-label="Cor ' +
+                  (i + 1) +
+                  '" style="background:' +
+                  c +
+                  '" class="' +
+                  (state.ink[part] === c ? "active" : "") +
+                  '" onclick="tint(' +
+                  i +
+                  ')"></button>',
+              )
+              .join("") +
+            "</div>") +
     "</div>";
+  const panel = scene.querySelector(".rack");
+  panel.scrollTop = rackY;
+  panel.onscroll = () => {
+    if (panel.isConnected) rackY = panel.scrollTop;
+  };
 }
+let rackY = 0;
 function tint(i) {
-  if ([2, 5, 7].includes(part) && !state.look[part]) state.look[part] = 1;
-  if (part === 6 && ![1, 2, 3].includes(state.look[6])) state.look[6] = 1;
+  if ([2, 5, 7, 11].includes(part) && !state.look[part]) state.look[part] = 1;
+  if (part === 6 && ![1, 2, 3, 8, 10, 11].includes(state.look[6]))
+    state.look[6] = 1;
   if (part === 1 && [3, 5].includes(state.look[0])) state.look[0] = 1;
   state.ink[part] = swatches[i];
+  react();
   pop();
   draw();
 }
 function choosePart(i) {
+  rackY = 0;
   part = i;
-  zoomed = i === 2 || i === 5;
+  zoomed = [2, 5, 6, 7, 9, 10, 11].includes(i);
+  state.reaction = 0;
   draw();
 }

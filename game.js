@@ -209,10 +209,8 @@ function visit() {
       rooms
         .map((x, i) =>
           btn(
-            x + (count() < 3 * i ? " 🔒 " + 3 * i + " ⭐" : ""),
-            count() < 3 * i
-              ? "houseTasks()"
-              : "state.room=" + i + ";book.close();change(0)",
+            x + (count() < keysNeeded[i] ? " 🔒 " + keysNeeded[i] + " ⭐" : ""),
+            count() < keysNeeded[i] ? "houseTasks()" : "goRoom(" + i + ")",
             i === state.room,
           ),
         )
@@ -329,7 +327,8 @@ function wear(i) {
     state.ink[part] = null;
     if (part === 1 && [3, 5].includes(state.look[0])) state.look[0] = 1;
   }
-  award([1, -1, 10, 7, 11, -1, -1, -1][part]);
+  if (part !== 10) react();
+  award([1, -1, 10, 7, 11, -1, -1, -1, -1, -1, -1][part]);
 }
 function favorite(i) {
   if (i < 0)
@@ -342,15 +341,23 @@ function favorite(i) {
 function menu() {
   if (tab >= 8) return moreMenu();
   if (tab >= 6) return bonusMenu();
-  if (tab === 0) return sectionMenu();
+  if (tab === 0) return roomShortcuts() + sectionMenu();
   if (tab === 3) return "";
   if (tab === 5)
     return (
-      btn("Vista da janela", "viewMenu()") +
-      btn("Janelas", "finishMenu(0)") +
-      btn("Papel de parede", "finishMenu(1)") +
-      btn("Revestimento", "finishMenu(2)") +
-      btn("Parede", "palette(0)") +
+      btn("Clima", "weather()") +
+      btn("Céu", "skyOptions()") +
+      (state.room === 6
+        ? btn("Fachada", "facadeMenu()") +
+          btn("Piscina e quintal", "catalog(0)")
+        : btn("Portas", "doorMenu()") + btn("Ir ao jardim", "goRoom(6,true)")) +
+      btn(state.room === 6 ? "Paisagem" : "Vista da janela", "viewMenu()") +
+      (state.room === 6
+        ? ""
+        : btn("Janelas", "finishMenu(0)") +
+          btn("Papel de parede", "finishMenu(1)") +
+          btn("Revestimento", "finishMenu(2)") +
+          btn("Parede", "palette(0)")) +
       btn("Piso", "palette(1)") +
       ["Pequeno", "Médio", "Grande"]
         .map((s, i) =>
@@ -408,6 +415,7 @@ function draw() {
   app.innerHTML =
     "<main><header>" +
     btn("⌂ " + rooms[state.room], "visit()") +
+    btn(exterior.night ? "🌙" : exterior.cold ? "❄️" : "☀️", "weather()") +
     btn(esc(state.name), "intro()") +
     btn("⭐ " + count() + " · Tarefas", "houseTasks()") +
     btn("Diário e mapa", "journal()", true) +
@@ -422,7 +430,7 @@ function draw() {
       .map(({ n, x, y, c, d, on, h: size }, i) => {
         let me = n === "Eu";
         if (dressing && !me) return "";
-        return `<div ${me ? "data-hero" : ""} class="item ${on ? "powered" : ""} ${i === sel ? "chosen" : ""}" data-i="${i}" style="left:${dressing ? 50 : x}%;top:${dressing ? 99 : y}%;height:${dressing ? 98 : size * h.size}%;z-index:${i === sel ? 5 : me ? 3 : n === "Tapete" ? 0 : edible(n) ? 4 : 1}">${me ? styled() : pets.includes(n) ? pet(n, colors[c]) : furniture(n, treats.includes(n) ? fruitPaint[treats.indexOf(n)] : colors[c], d)}</div>`;
+        return `<div ${me ? "data-hero" : ""} class="item ${livingClass(h.stuff[i])} ${i === sel ? "chosen" : ""}" data-i="${i}" style="left:${dressing ? 50 : x}%;top:${dressing ? 99 : y}%;height:${dressing ? 98 : size * h.size}%;z-index:${i === sel ? 5 : me ? 3 : n === "Tapete" || seriesMap[n]?.[0] === 9 ? 0 : edible(n) ? 4 : 2}">${me ? styled() : lists[2].includes(n) ? dollInRoom(h.stuff[i]) : pets.includes(n) ? pet(n, colors[c]) : renderPiece(h.stuff[i])}</div>`;
       })
       .join("") +
     '</section><div id="tools"></div><aside>' +
@@ -440,11 +448,13 @@ function draw() {
         : (lists[0].includes(o.n)
             ? btn("Modelo", "swapModel()") + btn("Tamanho", "sizeMenu()")
             : "") +
+          (lists[2].includes(o.n) ? btn("Nome e estilo", "dollEditor()") : "") +
+          outsideAction(o) +
           interact(o) +
           (treats.includes(o.n) ? "" : btn("Cor", "palette(2)")) +
           btn("−", "edit(-5)") +
           btn("+", "edit(5)") +
-          (o.n === "Carro"
+          (vehicles.includes(o.n)
             ? btn(
                 "Adesivo",
                 "let car=room().stuff[sel];car.d=(car.d+1)%3;draw()",
@@ -475,6 +485,9 @@ function draw() {
     return;
   }
   decorate(h);
+  interior(h);
+  applyWeather(scene, state.room);
+  skyMotion(state.room);
   if (state.playing) scene.closest("main").classList.add("playing");
   scene.insertAdjacentHTML(
     "beforeend",
@@ -491,7 +504,8 @@ function draw() {
     scene.style.border = "4px solid white";
   }
   scene.onpointerdown = (ev) => {
-    if (dressing || ev.target.closest(".playmode")) return;
+    if (dressing || ev.target.closest(".playmode,.passage,.facade,.lesson"))
+      return;
     let el = ev.target.closest(".item");
     if (!el) {
       sel = -1;
@@ -532,6 +546,17 @@ function draw() {
           eat();
           return;
         }
+      }
+      if (state.playing) {
+        if (!moved && library.includes(obj.n)) {
+          shelfAction();
+          return;
+        }
+        if (!moved && powers.includes(obj.n)) flipPower(obj);
+        if (!moved && vehicles.includes(obj.n)) sfx(1);
+        if (!moved && (outdoor.includes(obj.n) || playground.includes(obj.n)))
+          bounce();
+        sel = -1;
       }
       award(moved ? 8 : -1);
     };
