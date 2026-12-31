@@ -335,7 +335,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       "M37 92Q24 88 20 102L14 134L7 159C4 164 4 175 8 174Q10 180 13 174Q16 174 15 166Q19 170 18 165L17 160L26 137L35 110Z",
       skin,
     ) + line("M9 173L10 169M12 174L13 169", "#a7584477", 0.65);
-  const arms =
+  let arms =
     restingArm +
     '<g class="restingRight" transform="translate(100 0) scale(-1 1)">' +
     restingArm +
@@ -343,6 +343,14 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     "</g>" +
     waveArm(skin, t === 4 ? (d) => fabric(d, cloth) : null);
   let neck = skinPiece("M42 74L41 88L29 94L34 120H66L71 94L59 88L58 74Z", skin);
+  if (t >= 10) {
+    defs +=
+      '<clipPath id="' +
+      id +
+      'sleeveLine"><path d="M-30 101H83L94 78H155V205H-30Z"/></clipPath>';
+    arms = '<g clip-path="url(#' + id + 'sleeveLine)">' + arms + "</g>";
+    neck = skinPiece("M42 74H58L59 88L65 95H35L41 88Z", skin);
+  }
   if (!isDress(t) && b === 1) {
     legs = both(skinPiece("M32 231H46V241H32Z", skin));
   }
@@ -377,6 +385,13 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         p("M25 157H41V162L33 165L25 162Z", lower) +
         e(33, 161, 1, 1, gold),
     );
+  if (t >= 10 && t <= 13) {
+    defs +=
+      '<clipPath id="' +
+      id +
+      'waistLine"><path d="M29 137H71L75 152L100 172V260H0V172L25 152Z"/></clipPath>';
+    bottom = '<g clip-path="url(#' + id + 'waistLine)">' + bottom + "</g>";
+  }
   const gowns = isDress(t);
   const bodice = [
     "M28 93L39 89Q52 108 67 103L69 92L72 94L71 117L76 143Q50 150 24 143L29 117Z",

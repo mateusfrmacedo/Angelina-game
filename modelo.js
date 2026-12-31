@@ -223,39 +223,121 @@ surfaceDetail();
 function skinPiece(d, c) {
   return p(d, c) + '<g stroke="none">' + p(d, "url(#fineSkin)") + "</g>";
 }
+// Continuous shoulder-to-fingers silhouette. All joints share one fill.
 function waveArm(skin, sleeve) {
-  const arm = sleeve
-    ? sleeve("M65 93Q78 86 82 104L89 130Q89 142 74 137L65 110Z")
-    : skinPiece(
-        "M63 92Q76 88 80 102L87 131C89 140 77 142 75 134L65 110Z",
-        skin,
-      );
-  const forearm = sleeve
-    ? sleeve("M73 134Q73 122 88 128L94 158L80 161Z")
-    : skinPiece(
-        "M75 133C74 125 86 124 87 132Q90 143 91 159Q87 162 82 159L76 141Z",
-        skin,
-      );
-  const palm = skinPiece(
-    "M82 157Q87 155 91 157L94 163L97 166Q99 169 96 169L92 166L94 174Q94 177 92 176L89 169L90 178Q89 181 87 178L86 170L86 177Q85 180 83 177L83 169L81 174Q79 176 79 173L80 164Z",
-    skin,
-  );
   return (
-    '<g class="upperWave" stroke="none" style="transform-origin:' +
-    mannequin.shoulder.join("px ") +
-    'px">' +
-    arm +
-    '<g class="lowerWave" style="transform-origin:' +
-    mannequin.elbow.join("px ") +
-    'px">' +
-    forearm +
-    '<g class="handWave" style="transform-origin:' +
-    mannequin.wrist.join("px ") +
-    'px">' +
-    palm +
-    line("M83 162q3 2 6 0", "#99544466", 0.6) +
-    "</g></g></g>"
+    '<g class="upperWave">' +
+    skinPiece("M0 0Z", skin) +
+    (sleeve ? '<g class="movingSleeve">' + sleeve("M0 0Z") + "</g>" : "") +
+    "</g>"
   );
+}
+function animateArm(rig) {
+  const group = rig.querySelector(".upperWave");
+  if (!group) return;
+  cancelAnimationFrame(rig.waveFrame);
+  const start = performance.now();
+  function frame(now) {
+    if (!rig.isConnected || !rig.classList.contains("greeting")) return;
+    const t = Math.min(1, (now - start) / 2350);
+    const u = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t * 4, (1 - t) * 4));
+    const e = 80 + 13 * u,
+      h = 135 - 7 * u;
+    const a = 0.31 + 2.30 * u;
+    const sin = Math.sin(a),
+      cos = Math.cos(a);
+    const x = e + 25 * sin,
+      y = h + 25 * cos;
+    const swing = a + 0.32 * u * Math.sin(6 * Math.PI * t);
+    const point = (dx, dy, angle = swing) =>
+      [
+        x + dx * Math.cos(angle) + dy * Math.sin(angle),
+        y - dx * Math.sin(angle) + dy * Math.cos(angle),
+      ].join(" ");
+    const inner = [e + 6 - 8 * u, h - 2 - 7 * u].join(" ");
+    const upper = "M63 92Q76 88 80 102L" + inner;
+    const cuff =
+      " Q" +
+      (e + 6 * cos + 13 * sin) +
+      " " +
+      (h + 12 * cos - 6 * sin) +
+      " " +
+      point(4, 0, a);
+    const thumb = point(-4, 0, a);
+    const hand =
+      " Q" +
+      point(6, 4) +
+      " " +
+      point(6, 9) +
+      " Q" +
+      point(5 + 3 * u, 17) +
+      " " +
+      point(3 + 2 * u, 15) +
+      " L" +
+      point(3, 10) +
+      " L" +
+      point(3 + u, 17) +
+      " Q" +
+      point(2, 20) +
+      " " +
+      point(1, 17) +
+      " L" +
+      point(0, 10) +
+      " L" +
+      point(0, 18) +
+      " Q" +
+      point(-2, 21) +
+      " " +
+      point(-2, 17) +
+      " L" +
+      point(-2, 10) +
+      " L" +
+      point(-3 - u, 16) +
+      " Q" +
+      point(-6 - u, 19) +
+      " " +
+      point(-5, 14) +
+      " L" +
+      point(-5, 7) +
+      " Q" +
+      point(-9 - u, 12) +
+      " " +
+      point(-8 - u, 8) +
+      " L" +
+      thumb;
+    const lower =
+      " Q" +
+      (e - 6 * cos + 12 * sin) +
+      " " +
+      (h + 12 * cos + 6 * sin) +
+      " " +
+      (e - 6 * cos) +
+      " " +
+      (h + 6 * sin) +
+      " Q" +
+      (e - 2) +
+      " " +
+      (h + 9 * u) +
+      " " +
+      (e - 6) +
+      " " +
+      (h + 2) +
+      " L65 110Z";
+    const outline = upper + cuff + hand + lower;
+    group
+      .querySelectorAll("path")
+      .forEach((path) =>
+        path.setAttribute(
+          "d",
+          path.closest(".movingSleeve")
+            ? upper + cuff + " L" + thumb + lower
+            : outline,
+        ),
+      );
+    if (t < 1) rig.waveFrame = requestAnimationFrame(frame);
+    else rig.classList.remove("greeting");
+  }
+  frame(start);
 }
 function sayBye() {
   const host = document.querySelector(
@@ -275,6 +357,7 @@ function sayBye() {
   rig.classList.remove("greeting");
   void host.getBoundingClientRect();
   rig.classList.add("greeting");
+  animateArm(rig);
   host.querySelector(".byeNote")?.remove();
   const note = document.createElement("span");
   note.className = "byeNote";
