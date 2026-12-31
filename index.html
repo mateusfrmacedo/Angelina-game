@@ -319,6 +319,49 @@
     }
     .item svg {
       filter: drop-shadow(0 2px 1px #4e13271f);
+    }
+    dialog:has(.shop) {
+      width: min(90vw, 760px);
+      padding: 14px;
+      max-height: 94dvh;
+    }
+    .shop h2 {
+      margin: 5px;
+    }
+    .samples {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 10px auto;
+    }
+    .samples button {
+      min-width: 0;
+      white-space: normal;
+      padding: 0.45em 0.15em;
+      font-size: 0.91em;
+      background-image: linear-gradient(#fff7, #ffd2f033);
+    }
+    .samples span {
+      display: block;
+      margin: auto auto 5px;
+    }
+    .samples svg {
+      max-width: 100%;
+    }
+    @media (max-width: 810px) {
+      footer button {
+        font-size: 14px;
+      }
+      .shop button {
+        margin: 4px;
+      }
+      .samples button {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 530px) {
+      .samples {
+        grid-template-columns: 1fr 1fr;
+      }
     }</style
   ><link rel="stylesheet" href="viagem.css?v=1" />
   <link rel="stylesheet" href="look.css" />
@@ -326,9 +369,10 @@
     <div id="app"></div>
     <button id="sound" aria-label="Som"></button>
     <dialog id="book"></dialog>
-    <script src="art.js?v=3"></script>
-    <script src="game.js?v=3"></script>
+    <script src="art.js?v=4"></script>
+    <script src="game.js?v=4"></script>
     <script src="viagem.js?v=1"></script>
     <script src="look.js"></script>
+    <script src="moveis.js"></script>
   </body>
 </html>

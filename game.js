@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id),
 let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
   groups = ["Móveis", "Enfeites", "Bonecas", "Look", "Pets", "Casa"],
   lists = [
-    "Cama Sofá Poltrona Mesa Banco Armário Cômoda Estante Geladeira Fogão TV Abajur Panorâmica Duplex Recamier Escrivaninha Pufe Berço",
+    "",
     "Planta Flores Luz Tapete Quadro Espelho Livros Gato Urso",
     "Bia Lua Mel",
   ].map((x) => x.split(" "));
@@ -274,6 +274,7 @@ function favorite(i) {
   draw();
 }
 function menu() {
+  if (tab === 0) return sectionMenu();
   if (tab === 3) return "";
   if (tab === 5)
     return (
@@ -321,7 +322,10 @@ function edit(k) {
   if (!k) {
     a.splice(sel, 1);
     sel = -1;
-  } else o.h = Math.max(13, Math.min(75, o.h + k));
+  } else {
+    o.h = Math.max(13, Math.min(75, o.h + k));
+    o.y = Math.max(o.y, o.h * room().size);
+  }
   award(k && lists[0].includes(o.n) ? 9 : -1);
 }
 function draw() {
@@ -359,7 +363,10 @@ function draw() {
       '<footer style="bottom:calc(clamp(90px,17vh,158px) + 68px);position:fixed">' +
       (o.n === "Eu"
         ? btn("Trocar roupa", "change(3)")
-        : btn("Cor", "palette(2)") +
+        : (lists[0].includes(o.n)
+            ? btn("Modelo", "swapModel()") + btn("Tamanho", "sizeMenu()")
+            : "") +
+          btn("Cor", "palette(2)") +
           btn("−", "edit(-5)") +
           btn("+", "edit(5)") +
           (o.n === "Carro"

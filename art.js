@@ -188,14 +188,16 @@ function pet(n, c) {
   );
 }
 function furniture(n, c, d) {
+  const custom = design(n, c);
+  if (custom) return custom;
   let shine =
     '<g stroke="white" opacity=".55">' + p("M25 47L41 31M38 47L54 31") + "</g>";
   let options = {
     Panorâmica:
-      r(7, 80, 106, 10, wood) +
+      r(24, 80, 72, 10, dark) +
       r(55, 65, 10, 18, dark) +
-      r(2, 8, 116, 63, c) +
-      r(7, 13, 106, 53, "#39395c") +
+      r(2, 18, 116, 53, c) +
+      r(7, 23, 106, 43, "#39395c") +
       shine,
     Duplex:
       r(24, 3, 72, 94, c) +
