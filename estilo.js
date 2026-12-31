@@ -43,8 +43,8 @@ const dyeNames = [
 const moods = [
   "Automática",
   "Sorriso",
-  "Piscadinha",
-  "Gargalhada",
+  "Inclinada",
+  "Curiosa",
   "Encantada",
   "Radiante",
 ];
@@ -122,16 +122,6 @@ function moreHair(h, c, b) {
       line("M33 0Q40 -21 63 -8", "#fff4", 1.1) +
       bow(50, 4, b, 0.95)
     );
-  return "";
-}
-function smile(m, id) {
-  const mood = m.look[10] || 1;
-  const close = (x, y, light, shade) =>
-    `<defs><radialGradient id="${id}lid${x}"><stop stop-color="${light}"/><stop offset=".74" stop-color="${shade}"/><stop offset="1" stop-color="${shade}" stop-opacity="0"/></radialGradient></defs><g stroke="none" transform="translate(${x} ${y}) rotate(-5)">${e(0, 0, 9.4, 4.8, "url(#" + id + "lid" + x + ")") + line("M-6 1Q-1 -3.6 5.8 1", "#512b20", 0.92) + line("M-5 .3l-1.7 -.15M5 .5l1.6 -.35", "#512b20", 0.56)}</g>`;
-  const happy = close(39, 51.8, "#ffd4b1", "#f9b087");
-  if (mood === 2) return happy;
-  if (mood === 3) return happy + close(60, 49.8, "#db905d", "#c47b50");
-  if (mood === 4) return close(60, 49.8, "#db905d", "#c47b50");
   return "";
 }
 let reactionTimer;

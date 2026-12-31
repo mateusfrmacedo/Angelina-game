@@ -386,7 +386,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       (s === 3 ? e(42, 241, 3, 3, w) : ""),
   );
   let head = '<image href="face.png" width="100" height="93"/>';
-  head += tintHead(look[9], id) + smile(model, id);
+  head += tintHead(look[9], id);
   head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
     head += headwear(
@@ -401,9 +401,10 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       ink[11] || (look[11] === 11 ? "#fff6df" : "#e96694"),
       hat,
     );
-  if (look[10] === 5) {
-    head = '<g transform="rotate(5 50 72)">' + head + "</g>";
-    back = '<g transform="rotate(5 50 72)">' + back + "</g>";
+  const tilt = [0, 0, -5, 3, -3, 5][look[10]];
+  if (tilt) {
+    head = `<g transform="rotate(${tilt} 50 72)">` + head + "</g>";
+    back = `<g transform="rotate(${tilt} 50 72)">` + back + "</g>";
   }
   return `<svg viewBox="${view}" stroke="#55233799" stroke-width=".75" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs>${back + legs + arms + neck + (gowns ? "" : bottom) + top + shoes + head}</svg>`;
 }
