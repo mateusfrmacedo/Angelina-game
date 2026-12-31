@@ -239,21 +239,29 @@ let wardrobe = [
     "Favoritos",
   ],
   styles = [
-    ["Babado", "Camiseta", "Regata", "Vestido", "Moletom"],
-    ["Short", "Calça", "Saia", "Bermuda", "Jardineira", "Short esportivo"],
-    ["Sem", "Redondo", "Oval", "Quadrado", "Sol"],
-    ["Tênis", "Floral", "Bota", "Cano alto"],
-    ["Margaridas", "Coração", "Listras", "Lisa"],
-    ["Sem", "Pérolas", "Argolas", "Flores"],
-    ["Preso", "Maria-chiquinha", "Coques", "Tranças"],
-    ["Sem", "Boné", "Praia", "Tiara", "Gorro"],
+    ["Babado", "Camiseta", "Regata", "Vestido", "Moletom", "Festa"],
+    [
+      "Short",
+      "Calça",
+      "Saia",
+      "Bermuda",
+      "Jardineira",
+      "Short esportivo",
+      "Saia plissada",
+    ],
+    ["Sem", "Redondo", "Oval", "Quadrado", "Sol", "Gatinho"],
+    ["Tênis", "Floral", "Bota", "Cano alto", "Sapatilha", "Botinha"],
+    ["Margaridas", "Coração", "Listras", "Lisa", "Poás", "Estrelas"],
+    ["Sem", "Pérolas", "Argolas", "Flores", "Corações", "Gotas"],
+    ["Preso", "Maria-chiquinha", "Coques", "Tranças", "Solto", "Ondas"],
+    ["Sem", "Boné", "Praia", "Tiara", "Gorro", "Laço"],
   ];
 function wear(i) {
   if (part === 4) state.print = i;
   else {
     state.look[part] = i;
     state.ink[part] = null;
-    if (part === 1 && state.look[0] === 3) state.look[0] = 1;
+    if (part === 1 && [3, 5].includes(state.look[0])) state.look[0] = 1;
   }
   award([1, -1, 10, 7, 11, -1, -1, -1][part]);
 }
@@ -266,25 +274,7 @@ function favorite(i) {
   draw();
 }
 function menu() {
-  if (tab === 3)
-    return (
-      btn("‹ " + wardrobe[part] + " ▾", "pick() ", true) +
-      (part === 8
-        ? btn("＋ Salvar", "favorite(-1)") +
-          state.looks
-            .map((_, i) => btn("♥ " + (i + 1), "favorite(" + i + ")"))
-            .join("")
-        : styles[part]
-            .map((s, i) =>
-              btn(
-                s,
-                "wear(" + i + ")",
-                i === (part === 4 ? state.print : state.look[part] || 0),
-              ),
-            )
-            .join("") +
-          (part !== 4 ? paint("state.ink[part]=colors[@];draw()") : ""))
-    );
+  if (tab === 3) return "";
   if (tab === 5)
     return (
       btn("Janelas", "finishMenu(0)") +
@@ -311,21 +301,6 @@ function menu() {
       ),
     )
     .join("");
-}
-function pick() {
-  modal(
-    wardrobe
-      .map((x, i) =>
-        btn(
-          x,
-          "part=" +
-            i +
-            ";document.querySelector('aside').scrollLeft=0;book.close();draw()",
-          part === i,
-        ),
-      )
-      .join(""),
-  );
 }
 function palette(i) {
   modal(
@@ -401,6 +376,10 @@ function draw() {
       btn("✓", "sel=-1;draw()") +
       "</footer>";
   let scene = $("scene");
+  if (dressing) {
+    studio(scene);
+    return;
+  }
   decorate(h);
   document.querySelector("aside").scrollLeft = scrollMenu;
   if (!dressing) {
