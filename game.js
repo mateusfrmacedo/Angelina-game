@@ -3,7 +3,16 @@ const $ = (id) => document.getElementById(id),
   book = $("book"),
   sound = $("sound");
 let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
-  groups = ["Móveis", "Enfeites", "Bonecas", "Look", "Pets", "Casa"],
+  groups = [
+    "Móveis",
+    "Enfeites",
+    "Bonecas",
+    "Look",
+    "Pets",
+    "Casa",
+    "Frutas",
+    "Natal",
+  ],
   lists = [
     "",
     "Planta Flores Luz Tapete Quadro Espelho Livros Gato Urso",
@@ -25,7 +34,7 @@ let tasks = [
 ];
 let item = (n, x, y, h, c = 0) => ({ n, x, y, h, c, d: 0 });
 let state = JSON.parse(localStorage.angelGame || "null") || {
-  name: "Angelina",
+  name: "",
   look: [0, 0, 0, 0],
   ink: [],
   print: 0,
@@ -39,7 +48,16 @@ let state = JSON.parse(localStorage.angelGame || "null") || {
     stuff: [
       item("Tapete", 50, 91, 39, i),
       item(["Cama", "Sofá", "Fogão", "Mesa", "Carro"][i], 25, 81, 36, i),
-      item("Planta", 84, 74, 30, 2),
+      item("Planta", i === 0 ? 90 : 84, 74, 30, 2),
+      ...(i === 0
+        ? [
+            item("Quadro", 19, 34, 23, 1),
+            item("Abajur", 76, 61, 20, 1),
+            item("Cabeceira", 76, 77, 25, 2),
+            item("Urso", 38, 86, 18, 3),
+            item("Pisca-pisca", 82, 27, 28, 1),
+          ]
+        : []),
       item("Eu", 56, 89, 67),
     ],
   })),
@@ -48,7 +66,7 @@ let tab = 0,
   part = 0,
   sel = -1,
   audio,
-  muted = false;
+  muted = state.muted || false;
 function pop(f = 460) {
   if (muted || !window.AudioContext) return;
   audio ??= new AudioContext();
@@ -77,11 +95,26 @@ function speaker() {
 }
 sound.onclick = () => {
   muted = !muted;
+  if (state.started) save();
   speaker();
   pop();
 };
 speaker();
-const save = () => (localStorage.angelGame = JSON.stringify(state)),
+if (state.started === undefined && localStorage.angelGame) state.started = true;
+const save = () => {
+    state.tab = tab;
+    state.part = part;
+    state.muted = muted;
+    try {
+      localStorage.angelGame = JSON.stringify(state);
+    } catch {
+      if (!$("storageError"))
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          '<div id="storageError">O navegador não conseguiu salvar a partida.</div>',
+        );
+    }
+  },
   btn = (label, action, on = false) =>
     `<button class="${on ? "on" : ""}" onclick="${action}">${label}</button>`,
   esc = (x) =>
@@ -97,17 +130,25 @@ function modal(html) {
 function intro() {
   pop();
   modal(
-    '<h2>Como você se chama?</h2><input maxlength="18" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" value="' +
-      esc(state.name) +
-      '"><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! No Diário e mapa, vou viajar pelas páginas do livro. Em casa, cada três estrelas das tarefas fazem nascer um novo cômodo.</p>' +
-      btn("Vamos brincar!", "begin()", true),
+    '<h2>Como você se chama?</h2><input maxlength="18" autocomplete="off" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" placeholder="Digite seu nome" onkeydown="if(event.key===&quot;Enter&quot;)begin()"><div id="nameHint"></div><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! No Diário e mapa, vou viajar pelas páginas do livro. Em casa, cada três estrelas das tarefas fazem nascer um novo cômodo.</p>' +
+      btn("Vamos brincar!", "begin()", true) +
+      (state.started ? btn("Voltar", "book.close()") : ""),
   );
 }
 function begin() {
-  state.name = $("nome").value.trim() || "Angelina";
+  const typed = $("nome").value.trim();
+  if (!typed) {
+    $("nameHint").textContent = "Escolha um nome para brincar";
+    $("nome").focus();
+    return;
+  }
+  const first = !state.started;
+  state.started = true;
+  state.name = typed;
   book.close();
   draw();
-  if (!state.done.length && !trip.step) journal();
+  if (first) journal();
+  setTimeout(remind, 1700);
 }
 function cover() {
   app.innerHTML =
@@ -126,8 +167,12 @@ function cover() {
       )
       .join("") +
     "</div>";
+  if (state.started) {
+    $("start").textContent = "▶ Continuar";
+    $("start").onclick = resume;
+  }
 }
-cover();
+
 const room = () => state.home[state.room],
   count = () => state.done.length;
 function houseTasks() {
@@ -191,6 +236,7 @@ function award(i) {
   draw();
 }
 function change(i) {
+  state.playing = false;
   tab = i;
   document.querySelector("aside").scrollLeft = 0;
   sel = -1;
@@ -274,6 +320,8 @@ function favorite(i) {
   draw();
 }
 function menu() {
+  if (tab >= 8) return moreMenu();
+  if (tab >= 6) return bonusMenu();
   if (tab === 0) return sectionMenu();
   if (tab === 3) return "";
   if (tab === 5)
@@ -330,6 +378,8 @@ function edit(k) {
   award(k && lists[0].includes(o.n) ? 9 : -1);
 }
 function draw() {
+  $("pause")?.remove();
+  let scrollTabs = document.querySelector("nav")?.scrollLeft || 0;
   let scrollMenu = document.querySelector("aside")?.scrollLeft || 0;
   save();
   let h = room(),
@@ -341,6 +391,7 @@ function draw() {
     btn(esc(state.name), "intro()") +
     btn("⭐ " + count() + " · Tarefas", "houseTasks()") +
     btn("Diário e mapa", "journal()", true) +
+    btn("💧 📖 " + (state.points || 0) + " pts", "habits()") +
     btn("⛶", "full()") +
     '</header><section id="scene" style="background-color:color-mix(in srgb,' +
     colors[h.wall] +
@@ -348,17 +399,19 @@ function draw() {
     colors[h.floor] +
     '"></div><div id="window"></div>' +
     h.stuff
-      .map(({ n, x, y, c, d, h: size }, i) => {
+      .map(({ n, x, y, c, d, on, h: size }, i) => {
         let me = n === "Eu";
         if (dressing && !me) return "";
-        return `<div class="item ${i === sel ? "chosen" : ""}" data-i="${i}" style="left:${dressing ? 50 : x}%;top:${dressing ? 99 : y}%;height:${dressing ? 98 : size * h.size}%;z-index:${me ? 2 : n === "Tapete" ? 0 : 1}">${me ? styled() : pets.includes(n) ? pet(n, colors[c]) : furniture(n, colors[c], d)}</div>`;
+        return `<div ${me ? "data-hero" : ""} class="item ${on ? "powered" : ""} ${i === sel ? "chosen" : ""}" data-i="${i}" style="left:${dressing ? 50 : x}%;top:${dressing ? 99 : y}%;height:${dressing ? 98 : size * h.size}%;z-index:${i === sel ? 5 : me ? 3 : n === "Tapete" ? 0 : edible(n) ? 4 : 1}">${me ? styled() : pets.includes(n) ? pet(n, colors[c]) : furniture(n, treats.includes(n) ? fruitPaint[treats.indexOf(n)] : colors[c], d)}</div>`;
       })
       .join("") +
     '</section><div id="tools"></div><aside>' +
     menu() +
     "</aside><nav>" +
-    groups.map((x, i) => btn(x, "change(" + i + ")", tab === i)).join("") +
-    "</nav></main>";
+    groups
+      .map((x, i) => btn(navLabel(x, i), "change(" + i + ")", tab === i))
+      .join("") +
+    '</nav><button id="allItems" onclick="directory()">☰ Tudo</button></main>';
   if (o && !dressing)
     $("tools").innerHTML =
       '<footer style="bottom:calc(clamp(90px,17vh,158px) + 68px);position:fixed">' +
@@ -367,7 +420,8 @@ function draw() {
         : (lists[0].includes(o.n)
             ? btn("Modelo", "swapModel()") + btn("Tamanho", "sizeMenu()")
             : "") +
-          btn("Cor", "palette(2)") +
+          interact(o) +
+          (treats.includes(o.n) ? "" : btn("Cor", "palette(2)")) +
           btn("−", "edit(-5)") +
           btn("+", "edit(5)") +
           (o.n === "Carro"
@@ -383,12 +437,32 @@ function draw() {
               : btn("Guardar", "edit(0)"))) +
       btn("✓", "sel=-1;draw()") +
       "</footer>";
+  let strip = document.querySelector("nav");
+  strip.scrollLeft = scrollTabs;
+  const active = strip.children[tab];
+  if (
+    active.offsetLeft - strip.offsetLeft < strip.scrollLeft ||
+    active.offsetLeft - strip.offsetLeft + active.offsetWidth >
+      strip.scrollLeft + strip.clientWidth
+  )
+    strip.scrollLeft =
+      active.offsetLeft -
+      strip.offsetLeft -
+      (strip.clientWidth - active.offsetWidth) / 2;
   let scene = $("scene");
   if (dressing) {
     studio(scene);
     return;
   }
   decorate(h);
+  if (state.playing) scene.closest("main").classList.add("playing");
+  scene.insertAdjacentHTML(
+    "beforeend",
+    '<button class="playmode" onclick="state.playing=!state.playing;sel=-1;draw()">' +
+      (state.playing ? "✎ Decorar" : "▷ Brincar") +
+      "</button>",
+  );
+
   document.querySelector("aside").scrollLeft = scrollMenu;
   if (!dressing) {
     scene.style.width = (h.size > 1 ? 80 : h.size === 1 ? 92 : 100) + "%";
@@ -397,7 +471,7 @@ function draw() {
     scene.style.border = "4px solid white";
   }
   scene.onpointerdown = (ev) => {
-    if (dressing) return;
+    if (dressing || ev.target.closest(".playmode")) return;
     let el = ev.target.closest(".item");
     if (!el) {
       sel = -1;
@@ -423,7 +497,24 @@ function draw() {
       el.style.left = obj.x + "%";
       el.style.top = obj.y + "%";
     };
-    el.onpointerup = el.onpointercancel = () => award(moved ? 8 : -1);
+    el.onpointerup = el.onpointercancel = () => {
+      if (moved && edible(obj.n)) {
+        const hero = scene.querySelector("[data-hero]").getBoundingClientRect();
+        const fruit = el.getBoundingClientRect();
+        if (
+          Math.abs(fruit.left + fruit.width / 2 - hero.left - hero.width / 2) <
+            hero.width * 0.35 &&
+          Math.abs(
+            fruit.top + fruit.height / 2 - hero.top - hero.height * 0.3,
+          ) <
+            hero.height * 0.16
+        ) {
+          eat();
+          return;
+        }
+      }
+      award(moved ? 8 : -1);
+    };
   };
 }
 async function full() {

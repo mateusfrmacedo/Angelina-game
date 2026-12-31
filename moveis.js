@@ -1,8 +1,23 @@
 // Chaves antigas continuam válidas nas casas já salvas.
 const sections = {
+  Eletros: [
+    "Lavadora",
+    "Ventilador",
+    "Liquidificador",
+    "Microondas",
+    "Torradeira",
+    "Cafeteira",
+  ],
+  Cadeiras: [
+    "Cadeira coração",
+    "Cadeira escolar",
+    "Cadeira de praia",
+    "Cadeira",
+    "Gamer",
+  ],
   Camas: ["Cama", "Beliche", "Dossel", "Cabana", "Berço", "Rede"],
   Sofás: ["Sofá", "Recamier", "Canto", "Nuvem", "Divã"],
-  Assentos: ["Poltrona", "Banco", "Pufe", "Balanço", "Cadeira", "Gamer"],
+  Assentos: ["Poltrona", "Banco", "Pufe", "Balanço"],
   Mesas: [
     "Mesa",
     "Redonda",
@@ -53,6 +68,12 @@ const labels = {
 const families = Object.keys(sections);
 lists[0] = Object.values(sections).flat();
 const normal = {
+  Lavadora: 37,
+  Ventilador: 28,
+  Liquidificador: 22,
+  Microondas: 23,
+  Torradeira: 17,
+  Cafeteira: 23,
   Cama: 43,
   Beliche: 52,
   Cabana: 46,
@@ -87,7 +108,7 @@ function sectionMenu() {
   return families
     .map((f, i) =>
       btn(
-        furniture(sections[f][0], colors[finishes[i]]) + f,
+        furniture(sections[f][0], colors[finishes[i % 8]]) + f,
         "catalog(" + i + ")",
       ),
     )
@@ -148,6 +169,7 @@ function chooseModel(j) {
   book.close();
   if (swapping) {
     a[sel].n = n;
+    a[sel].on = false;
     draw();
     pop();
     return;

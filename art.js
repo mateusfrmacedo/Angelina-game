@@ -188,7 +188,8 @@ function pet(n, c) {
   );
 }
 function furniture(n, c, d) {
-  const custom = design(n, c);
+  if (smallThings.includes(n)) return collectionArt(n, c);
+  const custom = extra(n, c) || design(n, c);
   if (custom) return custom;
   let shine =
     '<g stroke="white" opacity=".55">' + p("M25 47L41 31M38 47L54 31") + "</g>";

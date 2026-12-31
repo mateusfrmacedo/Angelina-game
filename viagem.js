@@ -63,11 +63,11 @@ function spread(content, active) {
   book.innerHTML =
     '<div class="binding">' +
     heading() +
-    ["Mapa", "História", "Álbum", "Casa"]
+    ["Mapa", "História", "Álbum", "Casa", "Níveis"]
       .map((name, i) =>
         btn(
           name,
-          ["journal()", "chapter()", "album()", "houseTasks()"][i],
+          ["journal()", "chapter()", "album()", "houseTasks()", "levels()"][i],
           active === i,
         ),
       )
@@ -120,13 +120,25 @@ function chapter(i = Math.min(trip.step, 4)) {
     let k = Math.floor(Math.random() * (j + 1));
     [cards[j], cards[k]] = [cards[k], cards[j]];
   }
+  if (trip.pending?.page === i) {
+    cards = trip.pending.cards.slice();
+    hits = trip.pending.hits.slice();
+  }
   let [place, title, tale] = stops[i];
   spread(
     `<div class="pages"><article><small>${i + 1} de 5 · ${place}</small><h2>${title}</h2>${postcard(i)}<p>${tale}</p><small>Reconto de <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva</small><div class="turn">${i ? btn("‹ Anterior", "chapter(" + (i - 1) + ")") : ""}${i < trip.step && i < 4 ? btn("Próxima ›", "chapter(" + (i + 1) + ")") : ""}</div></article><article id="quest"></article></div>`,
     1,
   );
   if (i < trip.step) reward();
-  else challenge();
+  else {
+    challenge();
+    for (let j of hits) {
+      const el = document.querySelectorAll(".cards button")[j];
+      el.disabled = true;
+      el.textContent = cards[j];
+    }
+    if (hits.length) $("hint").textContent = "Continue de onde parou";
+  }
 }
 function challenge() {
   let i = page;
@@ -184,6 +196,10 @@ function playCard(j, el) {
     return;
   }
   hits.push(j);
+  if (page === trip.step) {
+    trip.pending = { page, cards, hits };
+    save();
+  }
   el.disabled = true;
   pop(610);
   hint.textContent =
@@ -210,6 +226,7 @@ function finishTrip() {
     return;
   }
   if (trip.step === page) {
+    delete trip.pending;
     trip.step++;
     save();
     pop(920);
@@ -222,6 +239,7 @@ function reward() {
     icons[page] +
     " " +
     stops[page][6] +
+    " · 20 pontos" +
     "</div><p>" +
     stops[page][7] +
     "</p>" +
@@ -237,7 +255,10 @@ function album() {
   spread(
     '<div class="souvenirs"><h2>Minhas lembranças • ' +
       trip.step +
-      "/5</h2><p>Toque em uma lembrança para reler e escrever.</p>" +
+      "/5</h2><div>Selos das trilhas " +
+      trophies.slice(0, Math.floor(trail.level / 5)).join(" ") +
+      btn("Níveis", "levels()") +
+      "</div><p>Toque em uma lembrança para reler e escrever.</p>" +
       stops
         .map(([place], i) =>
           i < trip.step
