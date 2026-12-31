@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>Casa da Angelina • Aventura na Amazônia</title>
+  <link rel="apple-touch-icon" href="icon.png" /><link
+    rel="icon"
+    href="icon.png"
+  /><link rel="manifest" href="app.webmanifest" /><meta
+    name="apple-mobile-web-app-capable"
+    content="yes"
+  /><style>
+    @font-face {
+      font-family: F;
+      src: url(fredoka.ttf);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      margin: 0;
+      background: #e9d6ff url(casa.jpg) center/cover fixed;
+      font:
+        clamp(16px, 2.2vmin, 24px) F,
+        rounded,
+        sans-serif;
+      color: #64369b;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 3px solid white;
+      background: #fff6ef;
+      border-radius: 24px;
+      padding: 0.55em 0.85em;
+      box-shadow:
+        0 4px #be92df,
+        0 6px 10px #49207033;
+      touch-action: manipulation;
+    }
+    button:active {
+      transform: translateY(3px);
+    }
+    button.on,
+    .primary {
+      background: linear-gradient(#b76afa, #7934df);
+      color: white;
+    }
+    #cover {
+      height: 100dvh;
+      background: url(casa.jpg) center/100% 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    #logo {
+      position: absolute;
+      left: 4%;
+      width: 46%;
+      top: 49%;
+      transform: translateY(-50%);
+      text-align: center;
+      font-size: min(10.7vw, 17vh);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1em;
+      line-height: 0.88;
+      letter-spacing: -0.035em;
+      transform: rotate(-6deg);
+      color: #9845dc;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 0.085em white;
+      filter: drop-shadow(0 0.045em #622298) drop-shadow(0 0.045em white)
+        drop-shadow(0 0.05em 0.04em #54236955);
+    }
+    h1 span {
+      display: block;
+      font-size: 0.62em;
+      color: #8043cf;
+      letter-spacing: 0;
+    }
+    #sub {
+      display: inline-block;
+      background: #ffcb49;
+      color: #76358c;
+      border: 0.13em solid #fff7d6;
+      border-radius: 2em;
+      padding: 0.24em 0.85em;
+      font-size: 0.184em;
+      box-shadow: 0 0.18em #dc8635;
+      transform: rotate(-4deg);
+      margin-top: 0.9em;
+      vertical-align: top;
+    }
+    #start {
+      display: block;
+      margin: 0.25em auto;
+      font-size: 0.31em;
+      padding: 0.32em 1.25em 0.39em;
+      border-radius: 3em;
+      border: 0.11em solid white;
+      box-shadow:
+        inset 0 0.12em #ffffff45,
+        0 0.16em #572091,
+        0 0.22em white,
+        0 0.36em 0.4em #46216055;
+    }
+    #sound {
+      position: fixed;
+      right: 15px;
+      top: 13px;
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      padding: 10px;
+      z-index: 10;
+    }
+    .spark {
+      position: absolute;
+      color: #fff6a2;
+      text-shadow: 0 0 9px gold;
+      animation: shine 2s infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes shine {
+      to {
+        transform: scale(0.35) rotate(60deg);
+        opacity: 0.35;
+      }
+    }
+    main {
+      background: #f6ebff;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    header,
+    nav,
+    aside,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px 14px;
+      overflow: auto;
+      flex-shrink: 0;
+    }
+    header {
+      padding-right: 74px;
+      min-height: 78px;
+      justify-content: space-between;
+    }
+    nav {
+      justify-content: safe center;
+      background: #ead6ff;
+    }
+    button {
+      white-space: nowrap;
+    }
+    #scene {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: radial-gradient(#ffffff60 2px, transparent 3px) 0 0/30px 30px;
+      overflow: hidden;
+      box-shadow: inset 0 0 45px #75326422;
+    }
+    #floor {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 37%;
+      border-top: 12px solid #fff6e6;
+      background: repeating-linear-gradient(
+        #ffffff11 0 30px,
+        #86463429 31px 33px
+      );
+    }
+    #window {
+      position: absolute;
+      left: 37%;
+      top: 6%;
+      width: 26%;
+      height: 46%;
+      border: 10px solid ivory;
+      border-radius: 50% 50% 8px 8px;
+      background:
+        linear-gradient(90deg, transparent 48%, ivory 48% 52%, transparent 52%),
+        url(casa.jpg) left center/210% auto;
+      box-shadow: 0 6px #986d7977;
+    }
+    .item {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      touch-action: none;
+      cursor: grab;
+      filter: drop-shadow(0 5px 2px #64325a33);
+    }
+    .item svg,
+    button svg {
+      display: block;
+      height: 100%;
+      width: auto;
+      margin: auto;
+    }
+    .chosen {
+      outline: 3px dashed white;
+      border-radius: 18px;
+    }
+    aside {
+      height: clamp(90px, 17vh, 158px);
+      justify-content: safe center;
+    }
+    aside button {
+      height: 100%;
+      min-width: 90px;
+      padding: 4px 10px;
+      font-size: 0.85em;
+    }
+    aside button svg {
+      height: 70%;
+    }
+    footer {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 100%;
+      z-index: 3;
+    }
+    dialog {
+      background: #fff9ed;
+      color: inherit;
+      border: 6px solid white;
+      border-radius: 36px;
+      text-align: center;
+      width: min(480px, 90vw);
+      box-shadow: 0 10px #b07bdc;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #3d195d77;
+    }
+    dialog button {
+      margin: 7px;
+    }
+    p {
+      line-height: 1.45;
+    }
+    small {
+      font: 16px sans-serif;
+    }
+    @media (max-aspect-ratio: 1) {
+      #cover {
+        background-size: auto 100%;
+        background-position: 56% center;
+      }
+      #logo {
+        top: 29%;
+        left: 2%;
+        width: 66%;
+        font-size: 15vw;
+      }
+      #start {
+        margin-top: 0;
+      }
+      header,
+      nav {
+        font-size: 14px;
+        gap: 6px;
+      }
+      button {
+        padding: 0.65em;
+      }
+      #scene {
+        max-height: 85vw;
+        margin: auto 0;
+        width: 100%;
+      }
+    }
+  </style>
+  <body>
+    <div id="app"></div>
+    <button id="sound" aria-label="Som"></button>
+    <dialog id="book"></dialog>
+    <script src="art.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
