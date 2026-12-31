@@ -49,22 +49,6 @@
     padding: 6px;
   }
 }
-.farewellMouth {
-  opacity: 0;
-}
-.greeting .farewellMouth {
-  animation: byeWord 0.56s 0.14s;
-}
-@keyframes byeWord {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  30%,
-  60% {
-    opacity: 1;
-  }
-}
 
 .upperWave {
   display: none;

@@ -94,7 +94,6 @@ function soundLabel() {
 }
 function toggleAudio() {
   muted = !muted;
-  if (muted) window.speechSynthesis?.cancel();
   soundLabel();
   if (state.started) save();
   else

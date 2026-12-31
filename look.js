@@ -479,8 +479,6 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
   );
   if (s >= 6) shoes = both(summerShoe(s, sole, skin, fabric));
   let head = realHead(model, id, characterFace(model, id, brown, skin));
-  if ((model.avatar || state.avatar).original && (look[10] || 0) < 6)
-    head += '<g class="farewellMouth">' + portraitPatch("open") + "</g>";
   head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
     head += headwear(

@@ -384,19 +384,4 @@ function sayBye() {
     note.remove();
     rig.classList.remove("greeting");
   }, 2500);
-  if (!muted && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-    const voice = speechSynthesis
-      .getVoices()
-      .find((v) => v.localService && /^pt[-_]BR/i.test(v.lang));
-    if (voice) {
-      const msg = new SpeechSynthesisUtterance("Tchau!");
-      msg.lang = "pt-BR";
-      msg.voice = voice;
-      msg.pitch = 1.12;
-      speechSynthesis.cancel();
-      speechSynthesis.speak(msg);
-      return;
-    }
-  }
-  pop(660);
 }
