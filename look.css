@@ -158,8 +158,53 @@
 .pieces svg {
   overflow: hidden;
 }
-@media (orientation:portrait){
- .mirror:has(svg:not([viewBox="-13 -23 126 280"])):before{display:none}
- .doll svg:not([viewBox="-13 -23 126 280"]){border-radius:45%;background:radial-gradient(#fff9dc,#fff4);box-shadow:0 0 0 5px #ffffffbc,0 9px 20px #a579bd55}
- .rack{display:flex;flex-direction:column;justify-content:safe center}
+@media (orientation: portrait) {
+  .mirror:has(svg:not([viewBox="-13 -23 126 280"])):before {
+    display: none;
+  }
+  .doll svg:not([viewBox="-13 -23 126 280"]) {
+    border-radius: 45%;
+    background: radial-gradient(#fff9dc, #fff4);
+    box-shadow:
+      0 0 0 5px #ffffffbc,
+      0 9px 20px #a579bd55;
+  }
+  .rack {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+  }
+}
+.mirror:has(.doll svg:not([viewBox="-13 -23 126 280"])):before {
+  display: none;
+}
+.jewels .pieces button {
+  background-color: #fffbf1;
+  padding: 3px;
+}
+.jewels .pieces button.on {
+  background-color: #eee1ff;
+}
+.jewels .pieces span {
+  height: clamp(38px, 6.1vh, 85px);
+}
+.jewels .pieces,
+.jewels .sections,
+.jewels .swatches {
+  margin-bottom: 8px;
+  gap: 7px;
+}
+.jewels .swatches button {
+  width: clamp(35px, 5.2vmin, 54px);
+}
+.jewels .swatches {
+  padding: 4px 0;
+}
+@media (orientation: landscape) and (max-height: 820px) {
+  .jewels .sections button {
+    min-height: 37px;
+  }
+  .jewels .pieces span {
+    height: 5.5vh;
+  }
 }

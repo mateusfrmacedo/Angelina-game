@@ -1,3 +1,159 @@
+// Os pontos seguem os lóbulos e a inclinação dos olhos no retrato quadrado.
+const lobes = [
+  [27.75, 66.05],
+  [73.79, 63.04],
+];
+const frames = [
+  "",
+  "#855322",
+  "#d44984",
+  "#5442ab",
+  "#302444",
+  "#ac2154",
+  "#009991",
+  "#df3b71",
+  "#a1692b",
+];
+const jewels = [
+  "",
+  "#fff4e5",
+  "#efad40",
+  "#ff72aa",
+  "#d93267",
+  "#4dcad9",
+  "#f9c638",
+  "#9761cb",
+  "#5d9bed",
+];
+function sparkle(x, y, s) {
+  return (
+    '<g transform="translate(' +
+    x +
+    " " +
+    y +
+    ") scale(" +
+    s +
+    ')" stroke="none">' +
+    p("M0 -1Q.05 0 1 0Q0 .04 0 1Q-.06 0 -1 0Q0 -.05 0 -1", "white") +
+    "</g>"
+  );
+}
+function earrings(kind, tint, id, preview = false) {
+  if (!kind) return "";
+  const color = tint || jewels[kind],
+    metal = "url(#" + id + "gold)",
+    gem = "url(#" + id + "bead)";
+  const defs = `<defs><linearGradient id="${id}gold" x2=".85" y2="1"><stop stop-color="#995024"/><stop offset=".35" stop-color="#ffe697"/><stop offset=".55" stop-color="#fffac7"/><stop offset=".8" stop-color="#d48a2f"/><stop offset="1" stop-color="#9b582c"/></linearGradient><radialGradient id="${id}bead" cx=".35" cy=".24" r=".84"><stop stop-color="white"/><stop offset=".5" stop-color="${color}"/><stop offset=".84" stop-color="${color}"/><stop offset="1" stop-color="#844262"/></radialGradient></defs>`;
+  const loop = (y = 0) =>
+    e(0, y, 0.93, 0.93, metal) + e(-0.2, y - 0.25, 0.34, 0.34, w);
+  const detail = [
+    "",
+    e(0, 0.08, 1.77, 1.77, gem),
+    '<g stroke="' +
+      color +
+      '" stroke-width=".94">' +
+      e(0, 3.04, 2.12, 3.1, "none") +
+      "</g>" +
+      line("M-1.78 1.8Q-2.42 5.1 -.6 5.95", "#fffbb8", 0.33) +
+      loop(),
+    [0, 72, 144, 216, 288]
+      .map(
+        (a) =>
+          '<g transform="rotate(' +
+          a +
+          ')">' +
+          e(0, -1.45, 1, 1.38, gem) +
+          "</g>",
+      )
+      .join("") + loop(),
+    p("M0 3.25C-6.4 -.6 -1.8 -3.5 0 -1.22C1.8 -3.5 6.4 -.6 0 3.25", gem),
+    line("M0 0V3", "#f7cd66", 0.68) +
+      p("M0 1.67C-8 10.2 8 10.2 0 1.67", gem) +
+      loop(),
+    p(
+      "M0 -2.8L.9 -1L2.93 -.82L1.43 .68L1.8 2.71L0 1.77L-1.8 2.71L-1.43 .68L-2.93 -.82L-.9 -1Z",
+      gem,
+    ),
+    bothWings(gem) + loop(),
+    line("M0 0V3", "#ffdf81", 0.62) +
+      p("M0 1.8L2.5 4.2L0 8L-2.5 4.2Z", gem) +
+      line("M-2.4 4.2H2.4L0 7.9L-.75 4.2L0 2", "#fffd", 0.3) +
+      loop(),
+  ][kind];
+  return (
+    defs +
+    lobes
+      .map(
+        ([x, y], i) =>
+          '<g transform="translate(' +
+          (preview ? (i ? 7 : -7) : x) +
+          " " +
+          (preview ? 0 : y) +
+          ')" stroke="#78391f99" stroke-width=".22">' +
+          detail +
+          sparkle(-0.58, kind === 5 || kind === 8 ? 4 : -0.5, 0.83) +
+          "</g>",
+      )
+      .join("")
+  );
+}
+function bothWings(gem) {
+  return [1, -1]
+    .map(
+      (k) =>
+        '<g transform="scale(' +
+        k +
+        ' 1)">' +
+        p("M0 0Q4 -5 3 -.7Q3 .35 1.8 .32Q3.3 3.5 .7 2Z", gem) +
+        "</g>",
+    )
+    .join("");
+}
+function glasses(kind, tint, id) {
+  if (!kind) return "";
+  const color = tint || frames[kind];
+  const shape = [
+    "",
+    "M48.3 50.4C48.3 63.5 28.1 63.5 28.1 50.4S48.3 37.5 48.3 50.4Z",
+    "M48.4 50C48.4 61.3 26.9 61.3 26.9 50C26.9 40.4 48.4 40.4 48.4 50Z",
+    "M27 45Q27 42 31 42H44Q48 42 48 46L47.7 54Q47 59 43 59H32Q28 59 27.7 54Z",
+    "M26.7 44Q37 41 46 45Q50 47 46 54C41 63 29 62 27.9 54Z",
+    "M25.7 41Q33 43 41 43Q50 43 47.6 52C45 62 31 61 28.7 52Z",
+    "M27 46L34 41H43L48 46L47 55L41 60H33L27 54Z",
+    "M37.6 60.7C16 48 30 37 37.5 45.1C45.1 37 59 48 37.6 60.7Z",
+    "M27.3 49C27.1 42 35 42 42 43C48 43.7 49 52 46 55Q38 62 31 60Q26 58 27.3 49Z",
+  ][kind];
+  const width = [0, 1.15, 1.38, 1.65, 1.35, 1.8, 1.3, 1.5, 1.05][kind];
+  const defs = `<defs><linearGradient id="${id}frame" x2=".2" y2="1"><stop stop-color="${color}"/><stop offset=".32" stop-color="${color}"/><stop offset=".46" stop-color="#fff1ce"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${color}"/></linearGradient><linearGradient id="${id}lens" x2=".14" y2="1">${kind === 4 ? '<stop stop-color="#21183e"/><stop offset="1" stop-color="#9d5286" stop-opacity=".78"/>' : '<stop stop-color="#c8edff" stop-opacity=".24"/><stop offset=".55" stop-color="white" stop-opacity=".01"/><stop offset="1" stop-color="' + color + '" stop-opacity=".11"/>'}</linearGradient></defs>`;
+  const frame = "url(#" + id + "frame)";
+  let half =
+    line("M28 48Q21 45 18.5 49", color, 1.35) +
+    line("M28 47.5L21.4 46.7", "#fff9", 0.38) +
+    '<g stroke="#56233288" stroke-width="' +
+    (width + 0.48) +
+    '">' +
+    p(shape, "url(#" + id + "lens)") +
+    '</g><g stroke="' +
+    frame +
+    '" stroke-width="' +
+    width +
+    '">' +
+    p(shape) +
+    "</g>" +
+    line("M30.5 49L33.5 46M31.7 51L33.1 49.6", "#ffffffaa", 0.61) +
+    e(28.1, 47, 0.73, 0.73, "#ffe898");
+  if (kind === 5) half += sparkle(28.8, 44.7, 1.5);
+  if (kind === 2) half += flower(28.5, 46, 0.22);
+  return (
+    defs +
+    '<g transform="rotate(-4.3 49 50.5)" stroke-width=".24">' +
+    line("M46.9 50Q50 47.8 53.1 50", color, 1.5) +
+    line("M47 49.5Q50 47.6 53 49.5", "#fff9", 0.43) +
+    (kind === 8 ? line("M45 44Q50 42 55 44", color, 1.1) : "") +
+    both(half) +
+    "</g>"
+  );
+}
 const swatches = [
   "#924ed9",
   "#fa84af",
@@ -28,8 +184,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     skin = url("skin"),
     brown = url("brown"),
     cap = url("cap"),
-    sole = url("shoe"),
-    gem = url("gem");
+    sole = url("shoe");
   const gradient = (n, c) =>
     `<linearGradient id="${id + n}"><stop stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
   let defs =
@@ -85,7 +240,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
   const hairColor = ink[6] || "#ec688c";
   let back = both(
     [
-      p("M32 37Q14 60 21 79Q22 91 17 95Q32 91 33 83L46 64Z", brown),
+      p("M31 38Q17 62 26 78Q32 84 39 77L46 64Z", brown),
       p("M22 35C-11 22 2 83 -10 93C21 98 19 63 22 35", brown) +
         line("M12 43Q12 79 1 89", "#e29f7166", 2) +
         bow(11, 41, hairColor, 0.63),
@@ -103,13 +258,13 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         brown,
       ) + line("M14 63Q18 103 10 115M21 66Q23 102 18 110", "#f4ae7866"),
       p(
-        "M51 7Q12 0 10 46Q11 57 5 66C-3 78 9 81 3 93Q-4 110 20 121Q6 107 22 101Q54 111 51 47Z",
+        "M51 7C21 5 9 24 10 46Q11 57 5 66C-3 78 9 81 3 93Q-4 110 20 121Q6 107 22 101Q54 111 51 47Z",
         brown,
       ) +
         line(
-          "M12 56C-5 76 25 89 8 99M19 60C3 82 32 86 17 109",
-          "#efa77677",
-          1.6,
+          "M16 52C-5 76 25 89 8 99M19 60C3 82 32 86 17 109",
+          "#efa77655",
+          0.85,
         ),
     ][hair],
   );
@@ -118,7 +273,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       [0, 1, 2, 3]
         .map(
           (i) =>
-            `<g transform="translate(${i * 1.6} 0)">${line(hair === 5 ? "M12 43C16 63 -1 59 8 81S-2 100 11 113" : hair === 4 ? "M14 37Q17 95 8 118" : "M11 48Q6 78 1 86", "#efaa6844", 0.55)}</g>`,
+            `<g transform="translate(${i * 1.6} 0)">${line(hair === 5 ? "M35 12Q13 20 13 43C16 63 -1 59 8 81S-2 100 11 113" : hair === 4 ? "M14 37Q17 95 8 118" : "M11 48Q6 78 1 86", "#efaa6844", 0.55)}</g>`,
         )
         .join(""),
     );
@@ -230,44 +385,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       (s === 3 ? e(42, 241, 3, 3, w) : ""),
   );
   let head = '<image href="face.png" width="100" height="93"/>';
-  if (ear)
-    head += both(
-      [
-        null,
-        e(17, 68, 3.2, 3.2, gem),
-        '<g stroke="' +
-          (ink[5] || gold) +
-          '" stroke-width="1.9">' +
-          e(17, 72, 4, 6, "none") +
-          "</g>",
-        e(17, 70, 5, 5, gem) + flower(17, 70, 0.43),
-        '<g transform="translate(-3 25) scale(.4)">' +
-          p(heartShape, gem) +
-          "</g>",
-        p("M17 66Q8 79 17 79Q26 79 17 66", gem),
-      ][ear] + e(16, 67, 1, 1, "white"),
-    );
-  if (g) {
-    let lens = g === 4 ? "#322438d9" : "#b2efff23",
-      frame =
-        ink[2] || [0, dark, "#d24390", "#644098", "#36293f", "#af255c"][g];
-    head +=
-      '<g transform="rotate(-4 50 51)" stroke="' +
-      frame +
-      '" stroke-width="1.85">' +
-      both(
-        (g === 1
-          ? e(38.5, 51, 10, 10, lens)
-          : g === 2
-            ? e(38.5, 51, 10.5, 7, lens)
-            : g === 5
-              ? p("M26 41Q35 46 47 46Q53 59 38 60Q29 59 26 41Z", lens)
-              : r(28, 43, 21, 16, lens, 4)) +
-          line("M28 48L20 46M48 50L50 49", frame, 2) +
-          line("M32 51L36 47M33 54L35 52", "white", 1),
-      ) +
-      "</g>";
-  }
+  head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
     head +=
       hat === 3
@@ -322,7 +440,11 @@ function studio(scene) {
             : crops[part];
       return btn(
         "<span>" +
-          styled(m, cut, "mini" + i) +
+          (part === 5 && i
+            ? svg(earrings(i, m.ink[5], "ear" + i, true), "-14 -5 28 15")
+            : part === 2 && i
+              ? svg(glasses(i, m.ink[2], "frame" + i), "15 35 70 31")
+              : styled(m, cut, "mini" + i)) +
           "</span>" +
           (part === 8 ? "Look " + (i + 1) : name),
         part === 8 ? "favorite(" + i + ")" : "wear(" + i + ")",
@@ -330,19 +452,24 @@ function studio(scene) {
       );
     })
     .join("");
-  const zoomView = [2, 5, 6, 7].includes(part)
-    ? "0 -15 100 124"
-    : part === 3
-      ? "6 175 88 84"
-      : part === 1
-        ? "0 116 100 130"
-        : "-5 66 110 130";
+  const zoomView =
+    part === 2 || part === 5
+      ? "-3 -13 106 121"
+      : [6, 7].includes(part)
+        ? "0 -15 100 124"
+        : part === 3
+          ? "6 175 88 84"
+          : part === 1
+            ? "0 116 100 130"
+            : "-5 66 110 130";
   scene.innerHTML =
     '<div class="mirror"><div class="doll">' +
     styled(state, zoomed ? zoomView : undefined) +
     "</div>" +
     btn(zoomed ? "Corpo inteiro" : "Ampliar", "zoomed=!zoomed;draw()") +
-    '</div><div class="rack"><div class="sections">' +
+    '</div><div class="rack ' +
+    ([2, 5].includes(part) ? "jewels" : "") +
+    '"><div class="sections">' +
     wardrobe
       .map((x, i) =>
         btn(i === 1 ? "Calça e saia" : x, "choosePart(" + i + ")", part === i),
@@ -384,6 +511,6 @@ function tint(i) {
 }
 function choosePart(i) {
   part = i;
-  if (i === 8) zoomed = false;
+  zoomed = i === 2 || i === 5;
   draw();
 }
