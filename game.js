@@ -6,7 +6,7 @@ let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
     "Móveis",
     "Enfeites",
     "Bonecas",
-    "Look",
+    "Guarda-roupa",
     "Pets",
     "Casa",
     "Frutas",
@@ -75,6 +75,7 @@ function settingsMenu() {
       ($("scene") || $("panorama")
         ? btn("⌂ Tela inicial", "book.close();cover()")
         : "") +
+      btn("Meus avatares", "profiles()") +
       btn("↻ Atualizar jogo", "refreshGame()") +
       '<output id="saveNote" aria-live="polite"></output>' +
       btn("Voltar", "book.close()", true) +
@@ -161,7 +162,10 @@ const save = () => {
       .replaceAll('"', "&quot;");
 function modal(html) {
   book.className = "";
-  book.innerHTML = html;
+  book.innerHTML =
+    '<div class="modalBody">' +
+    html +
+    '</div><button class="exitDialog" onclick="book.close()">✕ Sair</button>';
   book.showModal();
 }
 function intro() {
@@ -209,6 +213,10 @@ function cover() {
     '<div class="welcomeDoll">' +
       styled(state, undefined, "coverLook") +
       "</div>",
+  );
+  $("logo").insertAdjacentHTML(
+    "beforeend",
+    '<button class="makeAvatar" onclick="profiles()">＋ Novo avatar</button>',
   );
   if (state.started) {
     $("start").textContent = "▶ Continuar";
@@ -318,11 +326,14 @@ let wardrobe = [
     ["Sem", "Boné", "Praia", "Tiara", "Gorro", "Laço"],
   ];
 function wear(i) {
-  if (part === 4) state.print = i;
-  else {
+  if (part === 4) {
+    state.print = i;
+    state.textiles[0] = null;
+  } else {
     state.look[part] = i;
+    if (part === 10 && i === 9) state.blink = true;
     state.ink[part] = null;
-    if (part === 1 && [3, 5].includes(state.look[0])) state.look[0] = 1;
+    if (part === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
   }
   if (part !== 10) react();
   applyEdit();
@@ -330,9 +341,14 @@ function wear(i) {
 function favorite(i) {
   if (i < 0)
     state.looks.push(
-      JSON.stringify({ look: state.look, ink: state.ink, print: state.print }),
+      JSON.stringify({
+        look: state.look,
+        ink: state.ink,
+        print: state.print,
+        textiles: state.textiles,
+      }),
     );
-  else Object.assign(state, JSON.parse(state.looks[i]));
+  else Object.assign(state, { textiles: [] }, JSON.parse(state.looks[i]));
   draw();
 }
 function menu() {
@@ -416,7 +432,7 @@ function draw() {
     btn("⌂ " + rooms[state.room], "visit()") +
     btn(exterior.night ? "🌙" : exterior.cold ? "❄️" : "☀️", "weather()") +
     btn("🌎 Mundo", "globeMenu()", true) +
-    btn(esc(state.name), "intro()") +
+    btn(esc(state.name), "profiles()") +
     btn("💧 📖 " + (state.points || 0) + " pts", "habits()") +
     btn("⛶", "full()") +
     '</header><section id="scene" style="background-color:color-mix(in srgb,' +
@@ -549,6 +565,7 @@ function draw() {
         }
       }
       if (state.playing) {
+        if (!moved && obj.n === "Armário") return change(3);
         if (!moved && library.includes(obj.n)) {
           habits();
           return;

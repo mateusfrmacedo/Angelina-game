@@ -10,3 +10,5 @@ Texturas de cor difusa do [Poly Haven](https://polyhaven.com/license), licenciad
 - [Mármore](https://polyhaven.com/a/marble_01)
 
 O globo usa [Natural Earth Land 1:110m](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) em [domínio público](https://www.naturalearthdata.com/about/terms-of-use/), projetado em SVG com d3-geo. A disposição dos botões representa destinos do jogo.
+
+A opção de jeans do guarda-roupa usa [Denim Fabric](https://polyhaven.com/a/denim_fabric) do Poly Haven (CC0).

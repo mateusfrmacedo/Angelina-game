@@ -580,13 +580,14 @@ function drawTour() {
     }
     if ($("pageHint"))
       $("pageHint").textContent =
-        "↔ Deslize para passear · " + (page + 1) + "/3";
+        "Toque no chão ou arraste · " + (page + 1) + "/3";
     document.querySelector(".prev").disabled = box.scrollLeft <= 1;
     document.querySelector(".next").disabled =
       box.scrollLeft >= box.clientWidth * 2 - 1;
   }
   box.scrollLeft = (t.position ?? t.page) * box.clientWidth;
   box.onscroll = pageChanged;
+  travellerMotion(box, t);
   pageChanged();
   box.onscrollend = () => {
     if (!box.isConnected) return;
@@ -698,15 +699,24 @@ function addProp(k) {
 }
 function fitting(category) {
   const hair = category === 6;
+  const scroll =
+    book.querySelector('.fitting[data-tab="' + category + '"] .fitList')
+      ?.scrollTop || 0;
   modal(
-    "<h2>" +
+    '<section class="fitting" data-tab="' +
+      category +
+      '"><div class="fitSide"><h2>' +
       (hair ? "Salão de beleza" : "Provador") +
       '</h2><div class="fitPreview">' +
-      styled(state, hair ? "0 -20 100 120" : undefined, "fit") +
+      styled(state, hair ? "-32 -30 164 152" : undefined, "fit") +
       "</div>" +
       btn("Pronto", "book.close()", true) +
-      btn(hair ? "Roupas" : "Cabelo", "fitting(" + (hair ? 0 : 6) + ")") +
-      "<div>" +
+      '</div><div class="fitList">' +
+      btn("Roupas", "fitting(0)", category === 0) +
+      btn("Calças", "fitting(1)", category === 1) +
+      btn("Cabelo", "fitting(6)", hair) +
+      (!hair ? btn("Textura", "textileMenu(" + category + ",true)") : "") +
+      '<div class="fitChoices">' +
       styles[category]
         .map((name, k) =>
           btn(
@@ -717,6 +727,7 @@ function fitting(category) {
         )
         .join("") +
       "</div>" +
+      '<div class="fitPaint">' +
       (hair
         ? dyes
             .map(
@@ -730,11 +741,13 @@ function fitting(category) {
                 '"></div></button>',
             )
             .join("")
-        : paint("fitColor(" + category + ",@)")),
+        : paint("fitColor(" + category + ",@)")) +
+      "</div></div></section>",
   );
-  book.scrollTop = 0;
+  book.querySelector(".fitList").scrollTop = scroll;
 }
 function fitOption(category, k) {
+  if (category === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
   state.look[category] = k;
   state.ink[category] = null;
   pop();
@@ -746,4 +759,57 @@ function fitColor(category, k) {
   else state.ink[category] = colors[k];
   draw();
   fitting(category);
+}
+function travellerMotion(box, t) {
+  const hero = document.querySelector(".traveller");
+  const pos = (t.hero ??= { x: 46, y: 97 });
+  function move(x, y, walking = false) {
+    pos.x = Math.min(92, Math.max(8, x));
+    pos.y = Math.min(99, Math.max(62, y));
+    hero.classList.toggle("walking", walking);
+    hero.style.left = pos.x + "%";
+    hero.style.bottom = 100 - pos.y + "%";
+  }
+  move(pos.x, pos.y);
+  hero.onpointerdown = (event) => {
+    if (!event.isPrimary) return;
+    const x = pos.x,
+      y = pos.y;
+    let edge = 0,
+      frame = 0;
+    function glide() {
+      if (!box.isConnected || !edge) return;
+      box.scrollLeft += edge * box.clientWidth * 0.006;
+      frame = requestAnimationFrame(glide);
+    }
+    hero.setPointerCapture(event.pointerId);
+    hero.onpointermove = (e) => {
+      if (e.pointerId !== event.pointerId) return;
+      move(
+        x + (100 * (e.clientX - event.clientX)) / box.clientWidth,
+        y + (100 * (e.clientY - event.clientY)) / box.clientHeight,
+      );
+      const direction = pos.x >= 90 ? 1 : pos.x <= 10 ? -1 : 0;
+      if (direction !== edge) {
+        cancelAnimationFrame(frame);
+        edge = direction;
+        if (edge) glide();
+      }
+    };
+    hero.onlostpointercapture = () => {
+      cancelAnimationFrame(frame);
+      hero.onpointermove = null;
+      save();
+    };
+  };
+  box.addEventListener("click", (event) => {
+    if (event.target.closest(".prop")) return;
+    const rect = box.getBoundingClientRect();
+    move(
+      ((event.clientX - rect.left) * 100) / rect.width,
+      ((event.clientY - rect.top) * 100) / rect.height,
+      true,
+    );
+    save();
+  });
 }

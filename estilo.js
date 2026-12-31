@@ -101,7 +101,7 @@ function moreHair(h, c, b) {
   if (h === 8)
     return (
       p("M51 8Q83 -26 92 21Q95 54 111 73Q74 65 80 38Q77 13 54 19Z", c) +
-      bow(66, 6, b, 0.94)
+      (state.noBows ? "" : bow(66, 6, b, 0.94))
     );
   if (h === 9)
     return (
@@ -114,13 +114,13 @@ function moreHair(h, c, b) {
     return (
       Array.from({ length: 9 }, (_, i) =>
         e(82 + 3 * Math.sin(i * 2), 49 + i * 8, 10 - i * 0.5, 10, c),
-      ).join("") + bow(82, 115, b, 0.7)
+      ).join("") + (state.noBows ? "" : bow(82, 115, b, 0.7))
     );
   if (h === 11)
     return (
       e(50, 1, 22, 18, c) +
       line("M33 0Q40 -21 63 -8", "#fff4", 1.1) +
-      bow(50, 4, b, 0.95)
+      (state.noBows ? "" : bow(50, 4, b, 0.95))
     );
   return "";
 }

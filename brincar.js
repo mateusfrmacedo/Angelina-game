@@ -345,6 +345,7 @@ function switchOn() {
   draw();
 }
 function interact(o) {
+  if (o.n === "Armário") return btn("Abrir guarda-roupa", "change(3)");
   if (library.includes(o.n)) return btn("Ler", "habits()");
   if (screenBounds[o.n] && o.on)
     return btn("Desligar", "switchOn()") + btn("Canal", "channelUp()");

@@ -111,6 +111,7 @@ function bothWings(gem) {
 }
 function glasses(kind, tint, id) {
   if (!kind) return "";
+  if (kind === 9) return wayfarer(tint || "#161523", id);
   const color = tint || frames[kind];
   const shape = [
     "",
@@ -191,7 +192,18 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     gradient(
       "cloth",
       ink[0] ||
-        ["#284781", "#ef6499", "#55bda9", "#8950ca", "#e76947", "#bd559b"][t],
+        [
+          "#284781",
+          "#ef6499",
+          "#55bda9",
+          "#8950ca",
+          "#e76947",
+          "#bd559b",
+          "#83a8d9",
+          "#924abe",
+          "#fa88ae",
+          "#4a9691",
+        ][t],
     ) +
     gradient(
       "lower",
@@ -209,14 +221,29 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     gradient(
       "shoe",
       ink[3] ||
-        ["#ad72eb", "#ff8fac", "#ba683b", "#6199dd", "#dc679d", "#83583a"][s],
+        [
+          "#ad72eb",
+          "#ff8fac",
+          "#ba683b",
+          "#6199dd",
+          "#dc679d",
+          "#83583a",
+          "#26cac6",
+          "#e4855c",
+          "#be73ca",
+        ][s],
     ) +
     gradient("cap", ink[7] || "#a865de") +
     gradient("gem", ink[5] || "#ffc552");
   const grad = (n, stops) =>
     `<linearGradient id="${id + n}">${stops.map((v, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${v}"/>`).join("")}</linearGradient>`;
   defs +=
-    grad("skin", ["#cb7955", "#ffc39c", "#ffcfab", "#f6aa7c", "#bd6747"]) +
+    grad(
+      "skin",
+      (model.avatar || state.avatar).original
+        ? ["#cb7955", "#ffc39c", "#ffcfab", "#f6aa7c", "#bd6747"]
+        : Array(3).fill(complexions[(model.avatar || state.avatar).skin]),
+    ) +
     grad("brown", mixHair(look[9])) +
     grad("fold", [
       "#370f4559",
@@ -231,31 +258,41 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     "#ffdf75",
   );
   defs += `<pattern id="${id}motif" patternUnits="userSpaceOnUse" width="15" height="15" stroke="none">${[flower(7, 7, 0.58), "", r(0, 0, 16, 4, "#fff9", 0), "", e(5, 6, 2.1, 2.1, w), '<g transform="scale(.72)">' + star + "</g>"][print]}</pattern><pattern id="${id}bands" width="8" height="9" patternUnits="userSpaceOnUse" stroke="none">${r(0, 0, 9, 3, "#91d8d5", 0) + r(0, 5, 9, 2, "#ffaace", 0)}</pattern>`;
-  const fabric = (d, c, pattern = "") =>
-    p(d, c) +
-    '<g stroke="none">' +
-    (pattern ? p(d, url(pattern)) : "") +
-    '<g opacity=".18">' +
-    p(d, "url(#texture-linen)") +
-    "</g>" +
-    p(d, url("fold")) +
-    "</g>";
+  const clothSet = model.textiles ?? state.textiles;
+  defs += [0, 1, 3].map((k) => clothPattern(model, k, id)).join("");
+  const fabric = (d, c, pattern = "") => {
+    const k = c === cloth ? 0 : c === lower ? 1 : c === sole ? 3 : -1;
+    return (
+      p(d, c) +
+      '<g stroke="none">' +
+      (clothSet[k]?.kind
+        ? p(d, url("weft" + k))
+        : pattern
+          ? p(d, url(pattern))
+          : "") +
+      '<g opacity=".18">' +
+      p(d, "url(#texture-linen)") +
+      "</g>" +
+      p(d, url("fold")) +
+      "</g>"
+    );
+  };
   const hairColor = ink[6] || "#ec688c";
   let back = both(
     [
       p("M31 38Q17 62 26 78Q32 84 39 77L46 64Z", brown),
       p("M22 35C-11 22 2 83 -10 93C21 98 19 63 22 35", brown) +
         line("M12 43Q12 79 1 89", "#e29f7166", 2) +
-        bow(11, 41, hairColor, 0.63),
+        (state.noBows ? "" : bow(11, 41, hairColor, 0.63)),
       e(19, 14, 17, 17, brown) +
         line("M5 14Q11 -4 27 6M10 18Q14 3 26 10", "#efa67566", 1.5) +
-        bow(18, 27, hairColor, 0.75),
+        (state.noBows ? "" : bow(18, 27, hairColor, 0.75)),
       [0, 1, 2, 3, 4, 5]
         .map(
           (j) =>
             `<g transform="translate(${10 + (j % 2) * 3} ${54 + j * 9}) rotate(${j % 2 ? 28 : -28})">${e(0, 0, 7 - j * 0.43, 9, brown)}</g>`,
         )
-        .join("") + bow(11, 99, hairColor, 0.6),
+        .join("") + (state.noBows ? "" : bow(11, 99, hairColor, 0.6)),
       p(
         "M58 17Q9 -6 10 57Q12 93 2 125Q13 123 19 113L17 127Q53 123 53 79Z",
         brown,
@@ -325,7 +362,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         p("M25 157H41V162L33 165L25 162Z", lower) +
         e(33, 161, 1, 1, gold),
     );
-  const gowns = [3, 5].includes(t);
+  const gowns = [3, 5, 7, 8].includes(t);
   const bodice = [
     "M28 93L39 89Q52 108 67 103L69 92L72 94L71 117L76 143Q50 150 24 143L29 117Z",
     "M39 89Q50 103 61 89L76 94L84 113L72 118L69 112L75 144Q50 149 25 144L31 112L28 118L16 113L24 94Z",
@@ -333,12 +370,22 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     "M39 89Q50 103 61 89L76 94Q87 103 81 113L70 116L69 131Q78 147 85 182Q50 193 15 182Q22 147 31 131L30 116L19 113Q13 103 24 94Z",
     "M33 88H67Q80 90 81 107L92 155L80 158L70 125L76 145H24L30 125L20 158L8 155L19 107Q20 90 33 88Z",
     "M35 90Q50 104 65 90Q81 88 79 110L70 113L68 130Q83 144 91 179Q50 198 9 179Q17 144 32 130L30 113L21 110Q19 88 35 90",
+    "M39 88L50 97L61 88L75 94L86 120L72 124L69 114L75 146H25L31 114L28 124L14 120L25 94Z",
+    "M39 89Q50 103 61 89L73 95L69 129L93 227Q50 243 7 227L31 129L27 95Z",
+    "M31 88H39L41 100H59L61 88H69L71 129Q88 150 91 191Q50 208 9 191Q12 150 29 129Z",
+    "M39 89L50 102L61 89L75 94L85 114L71 120L69 112L74 145H26L31 112L29 120L15 114L25 94Z",
   ][t];
   let top =
     fabric(bodice, cloth, "motif") +
-    (print === 1
+    (print === 1 && !clothSet[0]?.kind
       ? p(heartShape, "#ff6689") + line("M42 114Q42 109 46 112")
       : "");
+  if (t === 6 || t === 9)
+    top +=
+      line("M50 98V" + (t === 6 ? 143 : 112), "#47245d66", 1) +
+      both(p("M38 88L50 97L41 105L33 91Z", w)) +
+      repeatArt(t === 6 ? 5 : 2, (j) => e(50, 102 + j * 9, 1.25, 1.25, w));
+  if (t === 8) top += both(e(35, 102, 2, 2, gold)) + r(42, 108, 16, 13, cloth);
   if (t === 0)
     top += fabric(
       "M22 91L38 87Q53 105 74 100L76 112Q56 118 40 108L36 117Q24 113 17 102Z",
@@ -354,7 +401,15 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     top +=
       r(30, 128, 40, 6, "#ffe395", 2) +
       bow(64, 131, gold, 0.87) +
-      line("M17 179Q50 190 83 179", w, 1.6);
+      line(
+        t === 7
+          ? "M11 224Q50 238 89 224"
+          : t === 8
+            ? "M12 188Q50 203 88 188"
+            : "M17 179Q50 190 83 179",
+        w,
+        1.6,
+      );
   if (t === 5)
     top +=
       fabric(
@@ -388,9 +443,8 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
           : line("M29 236L37 238M27 239L35 241M25 242L33 244", w, 1.35)) +
       (s === 3 ? e(42, 241, 3, 3, w) : ""),
   );
-  let head =
-    '<image href="' + asset("face.png") + '" width="100" height="93"/>';
-  head += tintHead(look[9], id);
+  if (s >= 6) shoes = both(summerShoe(s, sole, skin, fabric));
+  let head = characterFace(model, id, brown, skin);
   head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
     head += headwear(
@@ -405,12 +459,12 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       ink[11] || (look[11] === 11 ? "#fff6df" : "#e96694"),
       hat,
     );
-  const tilt = [0, 0, -5, 3, -3, 5][look[10]];
+  const tilt = [0, 0, -5, 3, -3, 5, -2, 4, -3, 0][look[10]];
   if (tilt) {
     head = `<g transform="rotate(${tilt} 50 72)">` + head + "</g>";
     back = `<g transform="rotate(${tilt} 50 72)">` + back + "</g>";
   }
-  return `<svg viewBox="${view}" stroke="#55233799" stroke-width=".75" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs>${back + legs + arms + neck + (gowns ? "" : bottom) + top + shoes + head}</svg>`;
+  return `<svg viewBox="${view}" stroke="#55233799" stroke-width=".75" stroke-linejoin="round" stroke-linecap="round"><defs>${defs}</defs>${bodyArt(id, view, model, [back, legs + arms + neck + (gowns ? "" : bottom) + top + shoes, head])}</svg>`;
 }
 let zoomed = false;
 const crops = [
@@ -433,15 +487,19 @@ function studio(scene) {
         part === 8
           ? JSON.parse(name)
           : { look: [...state.look], ink: [...state.ink], print: state.print };
-      if (part === 4) m.print = i;
-      else if (part !== 8) {
+      if (part === 4) {
+        m.print = i;
+        m.textiles = [];
+      } else if (part !== 8) {
         m.look[part] = i;
         if (chosen !== i) m.ink[part] = null;
-        if (part === 1 && [3, 5].includes(m.look[0])) m.look[0] = 1;
+        if (part === 1 && [3, 5, 7, 8].includes(m.look[0])) m.look[0] = 1;
       }
       let cut =
-        part === 0 && [3, 5].includes(i)
-          ? "0 83 100 110"
+        part === 0 && [3, 5, 7, 8].includes(i)
+          ? i === 7
+            ? "0 83 100 158"
+            : "0 83 100 126"
           : part === 1 && i === 1
             ? "10 130 80 108"
             : part === 11
@@ -465,9 +523,9 @@ function studio(scene) {
     .join("");
   const zoomView =
     part === 2 || part === 5 || part === 10
-      ? "-3 -13 106 121"
+      ? "-15 -19 130 131"
       : [6, 7, 9, 11].includes(part)
-        ? "-13 -24 126 152"
+        ? "-27 -27 154 158"
         : part === 3
           ? "6 175 88 84"
           : part === 1
@@ -480,13 +538,30 @@ function studio(scene) {
     btn(zoomed ? "Corpo inteiro" : "Ampliar", "zoomed=!zoomed;draw()") +
     '</div><div class="rack ' +
     ([2, 5].includes(part) ? "jewels" : "") +
-    '"><div class="sections">' +
+    '"><div class="closetTools">' +
+    btn("Textura", "textileMenu()", true) +
+    btn("Sem acessórios", "removeHeadGear()") +
+    btn("✕ Sair", "change(0)") +
+    '</div><div class="sections">' +
     wardrobe
       .map((x, i) =>
         btn(i === 1 ? "Calça e saia" : x, "choosePart(" + i + ")", part === i),
       )
       .join("") +
-    '</div><div class="pieces">' +
+    "</div>" +
+    (part === 10
+      ? btn(
+          state.blink ? "Desligar piscadas" : "Ativar piscadas",
+          "toggleLids()",
+        )
+      : "") +
+    (part === 6
+      ? btn(
+          state.noBows ? "Mostrar laços" : "Tirar laços",
+          "state.noBows=!state.noBows;draw()",
+        )
+      : "") +
+    '<div class="pieces">' +
     grid +
     "</div>" +
     (part === 8
@@ -526,8 +601,10 @@ function tint(i) {
   if ([2, 5, 7, 11].includes(part) && !state.look[part]) state.look[part] = 1;
   if (part === 6 && ![1, 2, 3, 8, 10, 11].includes(state.look[6]))
     state.look[6] = 1;
-  if (part === 1 && [3, 5].includes(state.look[0])) state.look[0] = 1;
+  if (part === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
   state.ink[part] = swatches[i];
+  if ([0, 1, 3].includes(part) && state.textiles[part]?.kind === 7)
+    state.textiles[part].kind = 0;
   react();
   pop();
   draw();
