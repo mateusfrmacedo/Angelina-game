@@ -35,7 +35,7 @@ let tasks = [
 let item = (n, x, y, h, c = 0) => ({ n, x, y, h, c, d: 0 });
 let state = JSON.parse(localStorage.angelGame || "null") || {
   name: "",
-  look: [0, 0, 0, 0],
+  look: [3, 0, 0, 4, 0, 1, 5, 5],
   ink: [],
   print: 0,
   done: [],
@@ -130,7 +130,7 @@ function modal(html) {
 function intro() {
   pop();
   modal(
-    '<h2>Como você se chama?</h2><input maxlength="18" autocomplete="off" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" placeholder="Digite seu nome" onkeydown="if(event.key===&quot;Enter&quot;)begin()"><div id="nameHint"></div><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! No Diário e mapa, vou viajar pelas páginas do livro. Em casa, cada três estrelas das tarefas fazem nascer um novo cômodo.</p>' +
+    '<h2>Como você se chama?</h2><input maxlength="18" autocomplete="off" style="user-select:text;font:inherit;width:90%;padding:12px;border-radius:16px;color:inherit" id="nome" placeholder="Digite seu nome" onkeydown="if(event.key===&quot;Enter&quot;)begin()"><div id="nameHint"></div><p>Depois de ler <i>Diário de Pilar na Amazônia</i>, de Flávia Lins e Silva, encontrei uma chave dentro do meu diário. Ela abriu uma casinha à beira do rio! No Diário e mapa, vou viajar pelas páginas do livro. Todos os cômodos estão abertos. Toque em uma porta para escolher aonde ir.</p>' +
       btn("Vamos brincar!", "begin()", true) +
       (state.started ? btn("Voltar", "book.close()") : ""),
   );
@@ -151,6 +151,7 @@ function begin() {
   setTimeout(remind, 1700);
 }
 function cover() {
+  stopRain();
   app.innerHTML =
     '<div id="cover"><button aria-label="Tela cheia" style="position:absolute;right:80px;top:13px;width:52px;height:52px;border-radius:50%;padding:0" onclick="full()">⛶</button><div id="logo"><h1><span>Casa da</span>Angelina</h1><div id="sub">Aventura na Amazônia</div><button class="primary" id="start" onclick="intro()">▶ Iniciar</button></div>' +
     [
@@ -167,6 +168,12 @@ function cover() {
       )
       .join("") +
     "</div>";
+  $("cover").insertAdjacentHTML(
+    "beforeend",
+    '<div class="welcomeDoll">' +
+      styled(state, undefined, "coverLook") +
+      "</div>",
+  );
   if (state.started) {
     $("start").textContent = "▶ Continuar";
     $("start").onclick = resume;
@@ -183,9 +190,9 @@ function houseTasks() {
       [
         "A chave brilhou! Vou dar cor ao meu quarto e escolher um amigo para explorar a floresta.",
         "Um tucano trouxe sementes para a sala. Vou preparar uma festa para as bonecas!",
-        "A cozinha apareceu! O cheiro de bolo de banana chamou os bichinhos do rio.",
+        "Na cozinha, vou preparar um lanche! O cheiro de bolo de banana chamou os bichinhos do rio.",
         "Uma borboleta deixou retalhos no ateliê. Hora de criar um look de viagem!",
-        "Encontrei o carro mágico! Na garagem posso tocar nele para pintar e trocar o adesivo. A casa está completa!",
+        "Encontrei o carro mágico! Na garagem posso tocar nele para pintar e trocar o adesivo. Ganhei todas as estrelas!",
       ][Math.floor(count() / 3)] +
       "</p>" +
       tasks
@@ -207,13 +214,7 @@ function visit() {
   modal(
     "<h2>Minha casa</h2>" +
       rooms
-        .map((x, i) =>
-          btn(
-            x + (count() < keysNeeded[i] ? " 🔒 " + keysNeeded[i] + " ⭐" : ""),
-            count() < keysNeeded[i] ? "houseTasks()" : "goRoom(" + i + ")",
-            i === state.room,
-          ),
-        )
+        .map((x, i) => btn(x, "goRoom(" + i + ")", i === state.room))
         .join("") +
       btn("Voltar", "book.close()"),
   );
@@ -222,14 +223,7 @@ function award(i) {
   if (i >= 0 && !state.done.includes(i)) {
     state.done.push(i);
     pop(820);
-    if (count() % 3 === 0)
-      modal(
-        "<h2>⭐ " +
-          rooms[count() / 3] +
-          " liberada!</h2>" +
-          btn("Conhecer", "visit()", true) +
-          btn("Depois", "book.close()"),
-      );
+    showStar(count());
   } else pop();
   draw();
 }
@@ -405,6 +399,7 @@ function edit(k) {
   award(k && lists[0].includes(o.n) ? 9 : -1);
 }
 function draw() {
+  stopRain();
   $("pause")?.remove();
   let scrollTabs = document.querySelector("nav")?.scrollLeft || 0;
   let scrollMenu = document.querySelector("aside")?.scrollLeft || 0;
@@ -460,10 +455,7 @@ function draw() {
                 "let car=room().stuff[sel];car.d=(car.d+1)%3;draw()",
               )
             : pets.includes(o.n)
-              ? btn(
-                  "♥ Carinho",
-                  "pop(730);document.querySelector('.chosen').animate([{scale:1},{scale:1.1},{scale:1}],500)",
-                )
+              ? btn("♥ Carinho", "petHop(document.querySelector('.chosen'))")
               : btn("Guardar", "edit(0)"))) +
       btn("✓", "sel=-1;draw()") +
       "</footer>";
@@ -488,6 +480,7 @@ function draw() {
   interior(h);
   applyWeather(scene, state.room);
   skyMotion(state.room);
+  if (exterior.effect === 1) startRain(scene, state.room === 6);
   if (state.playing) scene.closest("main").classList.add("playing");
   scene.insertAdjacentHTML(
     "beforeend",
@@ -531,7 +524,11 @@ function draw() {
       el.style.left = obj.x + "%";
       el.style.top = obj.y + "%";
     };
-    el.onpointerup = el.onpointercancel = () => {
+    el.onpointercancel = () => {
+      sel = -1;
+      draw();
+    };
+    el.onpointerup = () => {
       if (moved && edible(obj.n)) {
         const hero = scene.querySelector("[data-hero]").getBoundingClientRect();
         const fruit = el.getBoundingClientRect();
@@ -554,8 +551,16 @@ function draw() {
         }
         if (!moved && powers.includes(obj.n)) flipPower(obj);
         if (!moved && vehicles.includes(obj.n)) sfx(1);
-        if (!moved && (outdoor.includes(obj.n) || playground.includes(obj.n)))
-          bounce();
+        if (!moved && playAction(obj.n)) {
+          bounce(el);
+          sel = -1;
+          return;
+        }
+        if (!moved && pets.includes(obj.n)) {
+          petHop(el);
+          sel = -1;
+          return;
+        }
         sel = -1;
       }
       award(moved ? 8 : -1);

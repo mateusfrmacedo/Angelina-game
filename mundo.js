@@ -335,7 +335,7 @@ function skyMotion(i) {
     '<div class="skyLife ' +
       (effect === 2 ? "breeze" : "") +
       '">' +
-      (night
+      (night && effect !== 1
         ? repeatArt(
             24,
             (j) =>
@@ -369,7 +369,7 @@ function skyMotion(i) {
         : "") +
       "</div>",
   );
-  if (effect)
+  if (effect === 2 || effect === 3)
     target.insertAdjacentHTML(
       "beforeend",
       '<div class="rainfall">' +
@@ -381,17 +381,24 @@ function skyMotion(i) {
             "%;animation-delay:-" +
             j * 0.37 +
             "s;animation-duration:" +
-            (effect === 1 ? 0.76 : effect === 2 ? 2.8 : 4 + (j % 3)) +
+            (effect === 2 ? 2.8 : 4 + (j % 3)) +
             "s;" +
             (effect === 2
               ? "animation-name:gust;top:" + ((j * 17) % 90) + "%"
               : "") +
             '">' +
-            ["", "╱", "🍃", "❄"][effect] +
+            (effect === 2 ? "🍃" : "❄") +
             "</i>",
         ) +
         "</div>",
     );
+  // Keep sky traffic moving through room redraws.
+  for (const el of target.querySelectorAll(".flying,.rainfall i,.skyLife b")) {
+    el.style.animationDelay =
+      (parseFloat(el.style.animationDelay) || 0) -
+      performance.now() / 1000 +
+      "s";
+  }
 }
 function sfx(i) {
   if (muted) return;
@@ -411,31 +418,6 @@ function sfx(i) {
 }
 function outsideAction(o) {
   if (vehicles.includes(o.n)) return btn("Buzina", "sfx(1)");
-  if (playground.includes(o.n) || outdoor.includes(o.n))
-    return btn("Brincar", "bounce()");
+  if (playAction(o.n)) return btn(playAction(o.n), "bounce()");
   return "";
-}
-function bounce() {
-  const o = room().stuff[sel],
-    doll = document.querySelector("[data-hero]"),
-    el = document.querySelector(".chosen");
-  if (!el || !doll) return;
-  const a = el.getBoundingClientRect(),
-    b = doll.getBoundingClientRect();
-  const x = a.x + a.width / 2 - b.x - b.width / 2,
-    y = a.bottom - b.bottom - a.height * 0.18;
-  const jump = o.n === "Pula-pula" ? a.height * 0.48 : 25;
-  doll.style.zIndex = 9;
-  const an = doll.animate(
-    [
-      { translate: "0 0" },
-      { translate: x + "px " + y + "px" },
-      { translate: x + "px " + (y - jump) + "px" },
-      { translate: x + "px " + y + "px" },
-      { translate: "0 0" },
-    ],
-    { duration: 1450, easing: "ease-in-out" },
-  );
-  an.onfinish = () => (doll.style.zIndex = 3);
-  sfx(o.n.startsWith("Piscina") ? 2 : 3);
 }

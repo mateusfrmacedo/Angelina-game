@@ -1,5 +1,5 @@
 rooms.push("Banheiro", "Jardim", "Escola");
-const keysNeeded = [0, 3, 6, 9, 12, 0, 0, 0];
+
 colors.push(
   "#e54365",
   "#f89d6a",
@@ -54,21 +54,13 @@ function checkLocation(n) {
       (labels[n] || n) +
       "</h2><p>Onde posso colocar?</p>" +
       onlyHere[n]
-        .map((i) =>
-          btn(
-            rooms[i] +
-              (count() < keysNeeded[i] ? " 🔒 " + keysNeeded[i] + " ⭐" : ""),
-            count() < keysNeeded[i] ? "houseTasks()" : "goRoom(" + i + ",true)",
-            true,
-          ),
-        )
+        .map((i) => btn(rooms[i], "goRoom(" + i + ",true)", true))
         .join("") +
       btn("Voltar", "book.close()"),
   );
   return false;
 }
 function goRoom(i, keep = false) {
-  if (count() < keysNeeded[i]) return houseTasks();
   const play = state.playing;
   state.room = i;
   sel = -1;

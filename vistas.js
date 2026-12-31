@@ -9,8 +9,8 @@ const landscapes = [
   "Cidade iluminada",
   "Arco-íris",
 ];
-function landscape(i, afterDark = false) {
-  if (!i) return "url(casa.jpg) left center/210% auto";
+function landscape(i, afterDark = false, rain = false) {
+  if (!i) return "url(jardim.jpg) left center/210% auto";
   const night = afterDark || i === 3 || i === 7,
     sun = i === 2;
   const repeat = (n, f) => Array.from({ length: n }, (_, j) => f(j)).join("");
@@ -38,14 +38,18 @@ function landscape(i, afterDark = false) {
   );
   let scene =
     r(0, 0, 320, 180, "url(#sky)", 0) +
-    (night
-      ? stars + e(195, 46, 20, 20, w) + e(204, 40, 18, 18, "#423669")
-      : e(191, sun ? 89 : 42, sun ? 27 : 17, sun ? 27 : 17, "#fff1a4") +
-        repeat(
-          4,
-          (j) =>
-            `<g transform="translate(${j * 87} ${33 + (j % 2) * 19})" opacity=".72">${e(0, 1, 26, 6, w) + e(7, -3, 12, 9, w) + e(-8, -1, 10, 7, w)}</g>`,
-        ));
+    (rain
+      ? repeat(8, (j) =>
+          e(j * 46, 15 + (j % 3) * 7, 54, 27, night ? "#333955" : "#8196ad"),
+        )
+      : night
+        ? stars + e(195, 46, 20, 20, w) + e(204, 40, 18, 18, "#423669")
+        : e(191, sun ? 89 : 42, sun ? 27 : 17, sun ? 27 : 17, "#fff1a4") +
+          repeat(
+            4,
+            (j) =>
+              `<g transform="translate(${j * 87} ${33 + (j % 2) * 19})" opacity=".72">${e(0, 1, 26, 6, w) + e(7, -3, 12, 9, w) + e(-8, -1, 10, 7, w)}</g>`,
+          ));
   if (i === 1)
     scene +=
       forest(94, "#267565") +
@@ -137,7 +141,14 @@ function landscape(i, afterDark = false) {
       }) + forest(174, "#211c4b");
   const picture =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs>' +
-    gradient("sky", ...sky) +
+    gradient(
+      "sky",
+      ...(rain
+        ? night
+          ? ["#222641", "#666784"]
+          : ["#637e9e", "#c1dbe2"]
+        : sky),
+    ) +
     gradient(
       "water",
       night ? "#9570ba" : sun ? "#ffb976" : "#74dacf",

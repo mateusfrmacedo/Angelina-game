@@ -14,7 +14,7 @@ const r = (x, y, w, h, c, k = 6) =>
     `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`,
   p = (d, c = "none") => `<path d="${d}" fill="${c}"/>`,
   svg = (s, v = "0 0 120 100") =>
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" stroke="#65375a" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}" stroke="#60374a" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${v === "0 0 120 100" && typeof finishArt === "function" ? finishArt(s) : s}</svg>`,
   pair = (f) => f(0) + f(1),
   w = "#fff8df",
   wood = "#d78a58",
@@ -59,7 +59,11 @@ function art(n, c = colors[0], decal = 0) {
       pair((i) => r(4 + i * 92, 49, 20, 39, c, 12)) +
       flower(60, 44, 1),
     cab = legs + r(19, 6, 82, 83, c),
-    wheel = (x) => e(x, 81, 15, 15, dark) + e(x, 81, 8, 8, w);
+    wheel = (x) =>
+      e(x, 81, 15, 15, dark) +
+      e(x, 81, 10, 10, w) +
+      e(x, 81, 5, 5, c) +
+      e(x, 81, 2, 2, gold);
   let items = {
     Cama:
       legs +
@@ -134,7 +138,11 @@ function art(n, c = colors[0], decal = 0) {
     Carro:
       p("M6 79V54Q6 45 22 44L39 17Q43 12 77 14L98 43Q116 45 116 62V79Z", c) +
       p("M31 43L45 21H75L89 43Z", "#c1eeff") +
-      p("M60 22V43") +
+      p("M60 22V43M43 46V70Q43 75 49 75H72Q77 75 77 70V46") +
+      '<path stroke="white" stroke-width="3" d="M39 39L51 26M67 39L76 30M15 49H34"/>' +
+      r(67, 48, 8, 3, w, 1) +
+      r(2, 60, 10, 8, "#ff6560") +
+      r(105, 69, 13, 7, w) +
       wheel(30) +
       wheel(92) +
       e(107, 55, 6, 5, gold) +
@@ -189,6 +197,8 @@ function pet(n, c) {
   );
 }
 function furniture(n, c, d) {
+  const drawing = detailedPiece(n, c);
+  if (drawing) return svg(drawing);
   if (botany.includes(n)) return gardenPot(n, c);
   if (
     ["Estante", "Biblioteca", "Estante escolar", ...library.slice(-4)].includes(
