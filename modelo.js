@@ -227,21 +227,21 @@ function waveArm(skin, sleeve) {
   const arm = sleeve
     ? sleeve("M65 93Q78 86 82 104L89 130Q89 142 74 137L65 110Z")
     : skinPiece(
-        "M66 95Q77 87 81 104L87 129Q88 138 80 138Q75 137 74 130L65 109Z",
+        "M63 92Q76 88 80 102L87 131C89 140 77 142 75 134L65 110Z",
         skin,
       );
   const forearm = sleeve
     ? sleeve("M73 134Q73 122 88 128L94 158L80 161Z")
     : skinPiece(
-        "M75 132Q76 125 83 126Q87 127 88 136L91 158Q87 162 82 159L76 141Z",
+        "M75 133C74 125 86 124 87 132Q90 143 91 159Q87 162 82 159L76 141Z",
         skin,
       );
   const palm = skinPiece(
-    "M82 157Q87 155 91 158L94 164L97 167Q98 170 95 169L92 167L94 175Q94 178 92 177L89 170L90 179Q89 181 87 179L86 171L86 179Q84 181 83 178L83 170L81 175Q79 177 79 174L80 165Z",
+    "M82 157Q87 155 91 157L94 163L97 166Q99 169 96 169L92 166L94 174Q94 177 92 176L89 169L90 178Q89 181 87 178L86 170L86 177Q85 180 83 177L83 169L81 174Q79 176 79 173L80 164Z",
     skin,
   );
   return (
-    '<g class="upperWave" stroke-opacity=".23" style="transform-origin:' +
+    '<g class="upperWave" stroke="none" style="transform-origin:' +
     mannequin.shoulder.join("px ") +
     'px">' +
     arm +

@@ -330,12 +330,17 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       skin,
     ) + line("M32 193Q37 196 42 193", "#b966493d", 1.6),
   );
-  let arms =
+  const restingArm =
     skinPiece(
       "M37 92Q24 88 20 102L14 134L7 159C4 164 4 175 8 174Q10 180 13 174Q16 174 15 166Q19 170 18 165L17 160L26 137L35 110Z",
       skin,
-    ) +
-    line("M9 173L10 169M12 174L13 169", "#a7584477", 0.65) +
+    ) + line("M9 173L10 169M12 174L13 169", "#a7584477", 0.65);
+  const arms =
+    restingArm +
+    '<g class="restingRight" transform="translate(100 0) scale(-1 1)">' +
+    restingArm +
+    (t === 4 ? fabric("M34 90Q20 90 19 107L8 155L20 158L30 125Z", cloth) : "") +
+    "</g>" +
     waveArm(skin, t === 4 ? (d) => fabric(d, cloth) : null);
   let neck = skinPiece("M42 74L41 88L29 94L34 120H66L71 94L59 88L58 74Z", skin);
   if (!isDress(t) && b === 1) {

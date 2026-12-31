@@ -14,7 +14,7 @@
   }
   22%,
   80% {
-    transform: rotate(-18deg);
+    transform: rotate(-22deg);
   }
 }
 @keyframes foldElbow {
@@ -24,7 +24,7 @@
   }
   24%,
   78% {
-    transform: rotate(-133deg);
+    transform: rotate(-138deg);
   }
 }
 @keyframes waveHand {
@@ -42,7 +42,7 @@
   35%,
   57%,
   76% {
-    transform: rotate(20deg);
+    transform: rotate(11deg);
   }
 }
 .byeNote {
@@ -111,4 +111,21 @@
   60% {
     opacity: 1;
   }
+}
+
+.upperWave {
+  display: none;
+}
+.greeting .upperWave {
+  display: inline;
+}
+.greeting .restingRight {
+  display: none;
+}
+.doll {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.doll > svg {
+  min-width: 0;
+  min-height: 0;
 }
