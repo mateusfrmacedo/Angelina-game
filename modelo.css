@@ -1,0 +1,114 @@
+.greeting .upperWave {
+  animation: raiseArm 2.35s ease-in-out;
+}
+.greeting .lowerWave {
+  animation: foldElbow 2.35s ease-in-out;
+}
+.greeting .handWave {
+  animation: waveHand 2.35s ease-in-out;
+}
+@keyframes raiseArm {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22%,
+  80% {
+    transform: rotate(-18deg);
+  }
+}
+@keyframes foldElbow {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  24%,
+  78% {
+    transform: rotate(-133deg);
+  }
+}
+@keyframes waveHand {
+  0%,
+  14%,
+  84%,
+  100% {
+    transform: rotate(0);
+  }
+  25%,
+  46%,
+  68% {
+    transform: rotate(-23deg);
+  }
+  35%,
+  57%,
+  76% {
+    transform: rotate(20deg);
+  }
+}
+.byeNote {
+  position: absolute;
+  top: 18%;
+  left: 76%;
+  background: #fff8e8;
+  color: #712ab1;
+  font-size: clamp(14px, 2.3vmin, 25px);
+  padding: 0.4em 0.7em;
+  box-shadow: 0 3px #a17eb7;
+  border-radius: 20px 20px 20px 2px;
+  pointer-events: none;
+  z-index: 5;
+}
+#scene .item[data-hero] svg:has(.greeting),
+.traveller > svg,
+.welcomeDoll > svg,
+.doll > svg:has(.greeting) {
+  overflow: visible;
+}
+#scene .sayBye {
+  position: absolute;
+  z-index: 8;
+  right: 9px;
+  top: 64px;
+  font-size: 0.85em;
+  background: var(--ivory);
+  box-shadow: var(--key);
+  padding: 9px 15px;
+}
+.photoLayer {
+  pointer-events: none;
+}
+#scene .item:has(.greeting) {
+  z-index: 9 !important;
+}
+.helloButton {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  font-size: 0.8em;
+}
+.mirror button.helloButton {
+  left: auto;
+}
+@media (max-height: 540px) {
+  #scene .sayBye {
+    top: 48px;
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+.farewellMouth {
+  opacity: 0;
+}
+.greeting .farewellMouth {
+  animation: byeWord 0.56s 0.14s;
+}
+@keyframes byeWord {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  60% {
+    opacity: 1;
+  }
+}

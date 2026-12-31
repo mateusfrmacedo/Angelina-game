@@ -203,7 +203,8 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
           "#924abe",
           "#fa88ae",
           "#4a9691",
-        ][t],
+        ][t] ||
+        "#9968c9",
     ) +
     gradient(
       "lower",
@@ -241,7 +242,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     grad(
       "skin",
       (model.avatar || state.avatar).original
-        ? ["#cb7955", "#ffc39c", "#ffcfab", "#f6aa7c", "#bd6747"]
+        ? ["#a55539", "#da8965", "#ffc59c", "#f8b285", "#dc8864", "#9f4b33"]
         : Array(3).fill(complexions[(model.avatar || state.avatar).skin]),
     ) +
     grad("brown", mixHair(look[9])) +
@@ -266,7 +267,11 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       p(d, c) +
       '<g stroke="none">' +
       (clothSet[k]?.kind
-        ? p(d, url("weft" + k))
+        ? '<g opacity="' +
+          (ink[k] ? 0.48 : 1) +
+          '">' +
+          p(d, url("weft" + k)) +
+          "</g>"
         : pattern
           ? p(d, url(pattern))
           : "") +
@@ -317,27 +322,32 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         )
         .join(""),
     );
-  if (hair >= 6) back = moreHair(hair, brown, hairColor);
+  if (hair >= 12) back = hair <= 14 ? longHair(hair, look[9], id) : "";
+  else if (hair >= 6) back = moreHair(hair, brown, hairColor);
   let legs = both(
-    p(
+    skinPiece(
       "M27 149Q25 167 29 188C28 205 34 222 33 239L45 239Q44 217 46 200L49 155Z",
       skin,
     ) + line("M32 193Q37 196 42 193", "#b966493d", 1.6),
   );
-  let arms = both(
-    p(
+  let arms =
+    skinPiece(
       "M37 92Q24 88 20 102L14 134L7 159C4 164 4 175 8 174Q10 180 13 174Q16 174 15 166Q19 170 18 165L17 160L26 137L35 110Z",
       skin,
-    ) + line("M9 173L10 169M12 174L13 169", "#a7584477", 0.65),
-  );
-  let neck = p("M42 74L41 88L29 94L34 120H66L71 94L59 88L58 74Z", skin);
+    ) +
+    line("M9 173L10 169M12 174L13 169", "#a7584477", 0.65) +
+    waveArm(skin, t === 4 ? (d) => fabric(d, cloth) : null);
+  let neck = skinPiece("M42 74L41 88L29 94L34 120H66L71 94L59 88L58 74Z", skin);
+  if (!isDress(t) && b === 1) {
+    legs = both(skinPiece("M32 231H46V241H32Z", skin));
+  }
   const hem = b === 5 ? 168 : b === 3 ? 187 : 178;
   let pants =
     b === 1
-      ? "M26 139H74L72 235H54L50 166L46 235H28Z"
+      ? "M25 136H75L73 235H53L50 166L47 235H27Z"
       : b === 2 || b === 6
-        ? "M27 138H73L85 179Q50 189 15 179Z"
-        : `M26 139H74L76 ${hem}Q65 ${hem + 3} 53 ${hem}L50 161L47 ${hem}Q37 ${hem + 3} 24 ${hem}Z`;
+        ? "M27 136H73L85 179Q50 189 15 179Z"
+        : `M26 136H74L76 ${hem}Q65 ${hem + 3} 53 ${hem}L50 161L47 ${hem}Q37 ${hem + 3} 24 ${hem}Z`;
   let bottom =
     fabric(pants, lower, b === 0 && !ink[1] ? "bands" : "") +
     both(line("M27 147Q34 153 40 145"));
@@ -362,19 +372,19 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         p("M25 157H41V162L33 165L25 162Z", lower) +
         e(33, 161, 1, 1, gold),
     );
-  const gowns = [3, 5, 7, 8].includes(t);
+  const gowns = isDress(t);
   const bodice = [
     "M28 93L39 89Q52 108 67 103L69 92L72 94L71 117L76 143Q50 150 24 143L29 117Z",
     "M39 89Q50 103 61 89L76 94L84 113L72 118L69 112L75 144Q50 149 25 144L31 112L28 118L16 113L24 94Z",
     "M31 92L39 89Q50 110 61 89L69 92Q62 108 71 116L74 143Q50 150 26 143L29 116Q38 108 31 92",
     "M39 89Q50 103 61 89L76 94Q87 103 81 113L70 116L69 131Q78 147 85 182Q50 193 15 182Q22 147 31 131L30 116L19 113Q13 103 24 94Z",
-    "M33 88H67Q80 90 81 107L92 155L80 158L70 125L76 145H24L30 125L20 158L8 155L19 107Q20 90 33 88Z",
+    "M33 88H67Q75 90 72 105L70 125L76 145H24L30 125L20 158L8 155L19 107Q20 90 33 88Z",
     "M35 90Q50 104 65 90Q81 88 79 110L70 113L68 130Q83 144 91 179Q50 198 9 179Q17 144 32 130L30 113L21 110Q19 88 35 90",
     "M39 88L50 97L61 88L75 94L86 120L72 124L69 114L75 146H25L31 114L28 124L14 120L25 94Z",
     "M39 89Q50 103 61 89L73 95L69 129L93 227Q50 243 7 227L31 129L27 95Z",
     "M31 88H39L41 100H59L61 88H69L71 129Q88 150 91 191Q50 208 9 191Q12 150 29 129Z",
     "M39 89L50 102L61 89L75 94L85 114L71 120L69 112L74 145H26L31 112L29 120L15 114L25 94Z",
-  ][t];
+  ][t >= 10 ? 1 : t];
   let top =
     fabric(bodice, cloth, "motif") +
     (print === 1 && !clothSet[0]?.kind
@@ -397,7 +407,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       fabric("M26 91Q22 80 35 80L50 94L65 80Q78 80 74 91L50 105Z", cloth) +
       line("M44 102L43 116M56 102L57 116", w, 1.8) +
       line("M32 138L38 126H62L68 138Z");
-  if (gowns)
+  if (gowns && t < 10)
     top +=
       r(30, 128, 40, 6, "#ffe395", 2) +
       bow(64, 131, gold, 0.87) +
@@ -417,6 +427,7 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
         cloth,
         "motif",
       ) + line("M16 162Q50 174 84 162", w, 2);
+  if (t >= 10) top = couture(t, id, ink[0], clothSet[0], print);
   if (!gowns && b === 4)
     top +=
       fabric("M26 146L29 92L35 90L40 112H60L65 90L71 92L74 146Z", lower) +
@@ -444,7 +455,9 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       (s === 3 ? e(42, 241, 3, 3, w) : ""),
   );
   if (s >= 6) shoes = both(summerShoe(s, sole, skin, fabric));
-  let head = characterFace(model, id, brown, skin);
+  let head = realHead(model, id, characterFace(model, id, brown, skin));
+  if ((model.avatar || state.avatar).original && (look[10] || 0) < 6)
+    head += '<g class="farewellMouth">' + portraitPatch("open") + "</g>";
   head += earrings(ear, ink[5], id) + glasses(g, ink[2], id);
   if (hat)
     head += headwear(
@@ -453,7 +466,8 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
       fabric,
       hair,
     );
-  if (look[11])
+  if (look[11] >= 12) head += realClip(look[11], hat, hair);
+  else if (look[11])
     head += hairDecoration(
       look[11],
       ink[11] || (look[11] === 11 ? "#fff6df" : "#e96694"),
@@ -492,11 +506,18 @@ function studio(scene) {
         m.textiles = [];
       } else if (part !== 8) {
         m.look[part] = i;
-        if (chosen !== i) m.ink[part] = null;
-        if (part === 1 && [3, 5, 7, 8].includes(m.look[0])) m.look[0] = 1;
+        if (chosen !== i) {
+          m.ink[part] = null;
+          if (part === 0 && i >= 10) {
+            m.print = 3;
+            m.textiles = [...state.textiles];
+            m.textiles[0] = null;
+          }
+        }
+        if (part === 1 && isDress(m.look[0])) m.look[0] = 1;
       }
       let cut =
-        part === 0 && [3, 5, 7, 8].includes(i)
+        part === 0 && isDress(i)
           ? i === 7
             ? "0 83 100 158"
             : "0 83 100 126"
@@ -535,6 +556,7 @@ function studio(scene) {
     '<div class="mirror"><div class="doll">' +
     styled(reactionModel(), zoomed ? zoomView : undefined) +
     "</div>" +
+    '<button class="helloButton" onclick="sayBye()">👋 Tchau</button>' +
     btn(zoomed ? "Corpo inteiro" : "Ampliar", "zoomed=!zoomed;draw()") +
     '</div><div class="rack ' +
     ([2, 5].includes(part) ? "jewels" : "") +
@@ -570,9 +592,12 @@ function studio(scene) {
         ? part === 10
           ? "<small>Automática muda a expressão ao trocar o look.</small>"
           : ""
-        : part === 4
+        : part === 4 || ([6, 11].includes(part) && chosen >= 12)
           ? ""
           : (part === 6 ? "<small>Cor dos laços</small>" : "") +
+            ([0, 1, 3].includes(part)
+              ? btn("Cor original", "state.ink[part]=null;applyEdit()")
+              : "") +
             '<div class="swatches">' +
             swatches
               .map(
@@ -601,10 +626,9 @@ function tint(i) {
   if ([2, 5, 7, 11].includes(part) && !state.look[part]) state.look[part] = 1;
   if (part === 6 && ![1, 2, 3, 8, 10, 11].includes(state.look[6]))
     state.look[6] = 1;
-  if (part === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
+  if (part === 1 && isDress(state.look[0])) state.look[0] = 1;
   state.ink[part] = swatches[i];
-  if ([0, 1, 3].includes(part) && state.textiles[part]?.kind === 7)
-    state.textiles[part].kind = 0;
+
   react();
   pop();
   draw();

@@ -208,7 +208,7 @@ function textileMenu(k = part === 1 ? 1 : part === 3 ? 3 : 0, world = false) {
   );
 }
 function useFabric(k, kind, world, photo, repeat) {
-  if (k === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
+  if (k === 1 && isDress(state.look[0])) state.look[0] = 1;
   state.textiles[k] = {
     ...(kind ? state.textiles[k] : {}),
     kind,

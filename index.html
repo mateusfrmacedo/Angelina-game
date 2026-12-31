@@ -379,7 +379,7 @@
         localStorage.angelVersion = assetVersion;
       } catch {}
     }
-    const asset = (file) => file + "?v=15-" + assetVersion;
+    const asset = (file) => file + "?v=16-" + assetVersion;
     for (const file of [
       "look.css",
       "brincar.css",
@@ -388,6 +388,7 @@
       "materiais.css",
       "globo.css",
       "atelie.css",
+      "modelo.css",
     ]) {
       const sheet = document.createElement("link");
       sheet.rel = "stylesheet";
@@ -509,6 +510,7 @@
         "materiais.js",
         "globo.js",
         "atelie.js",
+        "modelo.js",
       ];
       let failed = false;
       for (const file of scripts) {

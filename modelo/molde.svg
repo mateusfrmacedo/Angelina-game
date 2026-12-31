@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13 -23 126 280" width="630" height="1400">
+<title>Molde da Angelina • oculte as guias antes de exportar</title>
+<g id="guias" stroke="#7a549a" stroke-width=".45" fill="none">
+<ellipse cx="50" cy="45" rx="32" ry="44"/>
+<path d="M42 80L41 88L24 95L15 132L8 158L18 160L31 115L26 146L28 235H46L50 166L54 235H72L74 146L69 115L82 160L92 158L85 132L76 95L59 88L58 80"/>
+<path stroke-dasharray="2 2" d="M50 -23V257M0 50H100M0 88H100M0 130H100M0 146H100M0 192H100"/>
+<rect id="blusa" x="13" y="85" width="74" height="65" stroke="#00aa85"/>
+<rect id="vestido" x="7" y="85" width="86" height="114" stroke="#ed699a"/>
+<g fill="#ed699a"><circle cx="74" cy="101" r="2"/><circle cx="81" cy="132" r="2"/><circle cx="86" cy="158" r="2"/></g>
+</g><g id="peca"/>
+</svg>

@@ -525,6 +525,7 @@ function drawTour() {
       ],
       i === 5 ? "lesson()" : "fitting(" + (i === 4 ? 6 : 0) + ")",
     ) +
+    btn("👋 Tchau", "sayBye()") +
     btn("⛶", "full()") +
     '</header><section class="walk"><div id="panorama"><div id="track">' +
     areas.map((_, j) => tourBackdrop(i, j, colors[t.paint[j]])).join("") +
@@ -747,7 +748,11 @@ function fitting(category) {
   book.querySelector(".fitList").scrollTop = scroll;
 }
 function fitOption(category, k) {
-  if (category === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
+  if (category === 1 && isDress(state.look[0])) state.look[0] = 1;
+  if (category === 0 && k >= 10) {
+    state.print = 3;
+    state.textiles[0] = null;
+  }
   state.look[category] = k;
   state.ink[category] = null;
   pop();
@@ -755,6 +760,7 @@ function fitOption(category, k) {
   fitting(category);
 }
 function fitColor(category, k) {
+  if (category === 1 && isDress(state.look[0])) state.look[0] = 1;
   if (category === 6) state.look[9] = k;
   else state.ink[category] = colors[k];
   draw();

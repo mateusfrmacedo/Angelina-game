@@ -20,9 +20,9 @@ let rooms = ["Quarto", "Sala", "Cozinha", "Ateliê", "Garagem"],
 let item = (n, x, y, h, c = 0) => ({ n, x, y, h, c, d: 0 });
 let state = JSON.parse(localStorage.angelGame || "null") || {
   name: "",
-  look: [3, 0, 0, 4, 0, 1, 5, 5],
+  look: [14, 0, 0, 4, 0, 1, 13, 0, 0, 0, 0, 12],
   ink: [],
-  print: 0,
+  print: 3,
   looks: [],
   room: 0,
   home: rooms.map((_, i) => ({
@@ -94,6 +94,7 @@ function soundLabel() {
 }
 function toggleAudio() {
   muted = !muted;
+  if (muted) window.speechSynthesis?.cancel();
   soundLabel();
   if (state.started) save();
   else
@@ -331,10 +332,14 @@ function wear(i) {
     state.print = i;
     state.textiles[0] = null;
   } else {
+    if (part === 0 && i >= 10) {
+      state.print = 3;
+      state.textiles[0] = null;
+    }
     state.look[part] = i;
     if (part === 10 && i === 9) state.blink = true;
     state.ink[part] = null;
-    if (part === 1 && [3, 5, 7, 8].includes(state.look[0])) state.look[0] = 1;
+    if (part === 1 && isDress(state.look[0])) state.look[0] = 1;
   }
   if (part !== 10) react();
   applyEdit();
@@ -505,7 +510,8 @@ function draw() {
   if (state.playing) scene.closest("main").classList.add("playing");
   scene.insertAdjacentHTML(
     "beforeend",
-    '<button class="playmode" onclick="state.playing=!state.playing;sel=-1;draw()">' +
+    '<button class="sayBye" onclick="sayBye()">👋 Tchau</button>' +
+      '<button class="playmode" onclick="state.playing=!state.playing;sel=-1;draw()">' +
       (state.playing ? "✎ Decorar" : "▷ Brincar") +
       "</button>",
   );
@@ -518,7 +524,10 @@ function draw() {
     scene.style.border = "4px solid white";
   }
   scene.onpointerdown = (ev) => {
-    if (dressing || ev.target.closest(".playmode,.passage,.facade,.lesson"))
+    if (
+      dressing ||
+      ev.target.closest(".sayBye,.playmode,.passage,.facade,.lesson")
+    )
       return;
     let el = ev.target.closest(".item");
     if (!el) {
