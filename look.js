@@ -347,9 +347,12 @@ function styled(model = state, view = "-13 -23 126 280", id = "live") {
     defs +=
       '<clipPath id="' +
       id +
-      'sleeveLine"><path d="M-30 101H83L94 78H155V205H-30Z"/></clipPath>';
+      'sleeveLine"><path d="M-30 104H83L94 78H155V205H-30Z"/></clipPath>';
     arms = '<g clip-path="url(#' + id + 'sleeveLine)">' + arms + "</g>";
-    neck = skinPiece("M42 74H58L59 88L65 95H35L41 88Z", skin);
+    neck = skinPiece(
+      "M42 74H58C58 88 58 88 66 92V100H34V92C42 88 42 88 42 74Z",
+      skin,
+    );
   }
   if (!isDress(t) && b === 1) {
     legs = both(skinPiece("M32 231H46V241H32Z", skin));

@@ -171,12 +171,28 @@ function realClip(k, hat, hair) {
     "</g>"
   );
 }
+// Inner seam of each photographic collar, in mannequin coordinates.
+const necklines = [
+  "M38.6 89.7 C40 100 60 100 61.4 89.7",
+  "M39.1 89 C40 99.6 60 99.6 60.9 89",
+  "M41 87 Q42 92 50 98.4 Q58 92 59 87",
+  "M38 90.5 C41 99.3 59 99.3 62 90.5",
+  "M38.5 88.3 C41 98 59 98 61.5 88.3",
+  "M37.6 88 C40 97.7 60 97.7 62.4 88",
+  "M37.8 88 C40 98 60 98 62.2 88",
+  "M39.6 87.5 C41 98.2 59 98.2 60.4 87.5",
+];
 function couture(t, id, ink, material, print) {
+  const seam = necklines[t - 10];
+  const cloth = garmentLayers(t, id, ink, material, print);
+  return `<defs><clipPath id="${id}collar"><path d="${seam} L70 79H100V205H0V79H30Z"/></clipPath></defs><g clip-path="url(#${id}collar)">${cloth}</g>`;
+}
+function garmentLayers(t, id, ink, material, print) {
   const dress = isDress(t);
   const rect = [
-    dress ? 7 : 13,
+    t === 17 ? 11 : dress ? 7 : 13,
     mannequin.collar - 3,
-    dress ? 86 : 74,
+    t === 17 ? 78 : dress ? 86 : 74,
     dress ? 114 : 65,
   ];
   const cloth = sprite("roupa" + (t - 10), ...rect);
@@ -243,7 +259,7 @@ function animateArm(rig) {
     const u = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t * 4, (1 - t) * 4));
     const e = 80 + 13 * u,
       h = 135 - 7 * u;
-    const a = 0.31 + 2.30 * u;
+    const a = 0.31 + 2.3 * u;
     const sin = Math.sin(a),
       cos = Math.cos(a);
     const x = e + 25 * sin,
